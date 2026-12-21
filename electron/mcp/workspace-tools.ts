@@ -224,7 +224,7 @@ const project = (path: string, data: unknown): unknown => {
   return data;
 };
 
-function route(
+const route = (
   name: string,
   description: string,
   method: Method,
@@ -232,7 +232,7 @@ function route(
   fields: Fields = {},
   required: string[] = [],
   preset: Record<string, unknown> = {},
-): ToolSpec {
+): ToolSpec => {
   const read = method === 'GET';
   const byId = path.includes('/:id');
   const properties = byId ? { id, ...fields } : fields;
@@ -319,8 +319,8 @@ function route(
           const slice = data
             .slice(start, start + Number(limit))
             .map((row) => project(path, row));
-          const items = fitToResponseCap(slice, (items) => ({
-            items,
+          const items = fitToResponseCap(slice, (entries) => ({
+            items: entries,
             total: data.length,
             nextOffset: data.length,
           }));
@@ -349,16 +349,16 @@ function route(
       }
     },
   };
-}
+};
 
-function crud(
+const crud = (
   name: string,
   path: string,
   fields: Fields,
   required: string[],
   extraCreate: Fields = {},
   query: Fields = {},
-): ToolSpec[] {
+): ToolSpec[] => {
   return [
     route(
       'list_' + name + 's',
@@ -390,7 +390,7 @@ function crud(
       path + '/:id',
     ),
   ];
-}
+};
 
 // Sequential updates reuse the same renderer validation as a single edit.
 // Each task is an independent operation. On failure report the exact boundary

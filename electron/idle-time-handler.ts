@@ -575,16 +575,18 @@ export class IdleTimeHandler {
   }
 
   private _resolveWaylandIdleHelperPath(): string | null {
-    const helperPath = app.isPackaged
-      ? path.join(path.dirname(process.execPath), 'wayland-idle-helper')
-      : path.join(__dirname, 'bin', 'wayland-idle-helper');
-
-    if (!existsSync(helperPath)) {
-      log.debug(`Wayland idle helper binary not found at ${helperPath}`);
-      return null;
+    // System Electron packages install the helper next to app.asar. The
+    // bundled runtime ships it next to the executable. Only use these fixed
+    // locations so a binary from the working directory or PATH cannot win.
+    const folders = app.isPackaged
+      ? [path.dirname(process.execPath), path.dirname(app.getAppPath())]
+      : [path.join(__dirname, 'bin')];
+    for (const folder of folders) {
+      const helper = path.join(folder, 'wayland-idle-helper');
+      if (existsSync(helper)) return helper;
     }
-
-    return helperPath;
+    log.debug('Wayland idle helper binary not found in app directories');
+    return null;
   }
 
   private async _getLoginctlIdleTime(): Promise<number | null> {

@@ -1,3 +1,7 @@
+**Private custom edition** · [Parallel timers, native MCP and the 69 included upstream contributions](CUSTOM.md) · [Download custom builds](https://github.com/zombi-dev/super-productivity-custom/releases/latest)
+
+The links below describe the original upstream project.
+
 <a href="https://super-productivity.com/"><img alt="Banner" src="docs/screens/banner.png"/></a>
 
 <p align="center">

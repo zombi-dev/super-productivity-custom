@@ -31,6 +31,7 @@ let spawnedFiles;
 let spawnedArgs;
 // file -> stdout, or an Error to reject with
 let binaries;
+let helperPaths;
 
 const enoent = (file) =>
   Object.assign(new Error(`spawn ${file} ENOENT`), { code: 'ENOENT' });
@@ -62,9 +63,15 @@ const installMocks = () => {
       if (request === 'child_process') {
         return { exec, execFile, spawn: () => assert.fail('spawn is not expected') };
       }
+      if (request === 'fs') {
+        return { existsSync: (file) => helperPaths.has(file) };
+      }
       if (request === 'electron') {
         return {
-          app: { isPackaged: true },
+          app: {
+            isPackaged: true,
+            getAppPath: () => path.resolve('packaged', 'app.asar'),
+          },
           powerMonitor: { on: noop, off: noop, getSystemIdleTime: () => 0 },
         };
       }
@@ -102,6 +109,7 @@ test.beforeEach(() => {
   spawnedFiles = [];
   spawnedArgs = {};
   binaries = {};
+  helperPaths = new Set();
   installMocks();
 });
 
@@ -178,4 +186,15 @@ test('inside a snap a missing gdbus never falls back to dbus-send', async () => 
   assert.equal(await handler._getGnomeIdleTime(), null);
 
   assert.ok(!spawnedFiles.includes('dbus-send'));
+});
+
+test('resolves the Wayland idle helper for system and bundled Electron', async () => {
+  const handler = await createHandler();
+  const packaged = path.resolve('packaged', 'wayland-idle-helper');
+  const bundled = path.join(path.dirname(process.execPath), 'wayland-idle-helper');
+  assert.equal(handler._resolveWaylandIdleHelperPath(), null);
+  helperPaths.add(packaged);
+  assert.equal(handler._resolveWaylandIdleHelperPath(), packaged);
+  helperPaths.add(bundled);
+  assert.equal(handler._resolveWaylandIdleHelperPath(), bundled);
 });

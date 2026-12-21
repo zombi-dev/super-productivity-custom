@@ -380,7 +380,7 @@ describe('shortSyntax', () => {
       saturday.setHours(23, 0, 0, 0);
       const t = { ...TASK, title: 'Test @in 5 hours' };
       const r = await shortSyntax(t, CONFIG, undefined, undefined, saturday);
-      expect(r?.taskChanges.dueWithTime).toBe(saturday.getTime() + 5 * 60 * 60 * 1000);
+      expect(r?.taskChanges.dueWithTime).toBe(saturday.getTime() + 18_000_000);
     });
 
     it('should ignore schedule syntax with time only when disabled', async () => {

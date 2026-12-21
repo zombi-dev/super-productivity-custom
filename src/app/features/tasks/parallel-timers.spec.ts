@@ -1,15 +1,22 @@
-import { signal } from '@angular/core';
+import { signal, WritableSignal } from '@angular/core';
 import { DEFAULT_TASK, Task, TaskState } from './task.model';
 import { ParallelTimers } from './parallel-timers';
 
 describe('ParallelTimers', () => {
   const task = (id: string, changes: Partial<Task> = {}): Task => ({
     ...DEFAULT_TASK,
+    projectId: 'p1',
     id,
     ...changes,
   });
   const day = '2026-12-21';
-  const setup = () => {
+  const setup = (): {
+    primary: WritableSignal<string | null>;
+    entities: WritableSignal<TaskState['entities']>;
+    timers: ParallelTimers;
+    reconcile: () => void;
+    flush: jasmine.Spy;
+  } => {
     const primary = signal<string | null>(null);
     const entities = signal<TaskState['entities']>({
       a: task('a'),
