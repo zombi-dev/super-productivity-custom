@@ -1137,6 +1137,10 @@
         "TODAY": "Today",
         "WEEKLY": "Weekly"
       },
+      "N": {
+        "COUNTDOWN_COMPLETE": "Countdown finished!",
+        "COUNTDOWN_FALLBACK_TITLE": "Habit Countdown"
+      },
       "S": {
         "GOAL_REACHED_1": "You reached your goal for today!",
         "GOAL_REACHED_2": "Current streak duration: "
