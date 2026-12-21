@@ -35,12 +35,12 @@ Suppose you start a build, then take a call while it runs. You want the build ti
 
 **Each timer gets the whole interval.** If the build takes 30 minutes and the call overlaps the last 10, the app records 30 minutes for the build and 10 for the call. The total is 40 task minutes over 30 minutes of clock time. Check for overlap before using that sum for billing.
 
-| To do this                      | Use this control                                                                                                         |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Switch your primary task        | Click **Play** normally on another task. Hold **Ctrl** or **⌘** to keep the first task running too.                      |
-| Pause just the primary task     | Pause its **row** or pick its name in the **+** menu. The first remaining timer takes its place.                         |
-| Stop the group                  | Open the **+** menu and choose **Pause all timers**, or use the global pause control.                                    |
-| Track work inside a parent task | Start one of its open subtasks. A task with children, a completed task or one marked **Won't do** cannot join the group. |
+| To do this                      | Use this control                                                                                                                                                                                       |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Switch your primary task        | Click **Play** normally on another task. Hold **Ctrl** or **⌘** to keep the first task running too.                                                                                                    |
+| Pause just the primary task     | Pause its **row** or pick its name in the **+** menu. The first remaining timer takes its place.                                                                                                       |
+| Stop the group                  | Open the **+** menu and choose **Pause all timers**, or use the global pause control.                                                                                                                  |
+| Track work inside a parent task | Start an open subtask. You can time a [nested group](#nest-a-step-under-a-subtask) and its steps separately. The main task, completed tasks and tasks marked **Won't do** cannot join the timer group. |
 
 Focus sessions, the desktop tray and the task shown to other devices follow the primary task. After an idle pause, check the list and restart the extra timers you still need. Idle detection can deduct only the overlapping time from each extra timer.
 
@@ -91,6 +91,14 @@ To disconnect, turn off assistant access. Use **Replace access key** if you lose
 In a project list, drag _Check the slides_ over _Prepare demo_. When a strip with **+** appears below _Prepare demo_, drop the task on that strip. Expand the parent to check that _Check the slides_ is indented beneath it.
 
 Use an ordinary task without children, a repeat rule or a linked issue. Try the project list if you usually work in a saved view, **Overdue** or **Later Today**. Check the schedule afterward, since converting a scheduled task can clear its time.
+
+### Nest a step under a subtask
+
+Focus _Check the slides_, press **Alt+A**, type _Verify the charts_ and press **Enter**. Expand _Check the slides_ to see the new step. Use **A** to add another task at the same level as the focused subtask.
+
+If _Verify the charts_ already exists, move it just below _Check the slides_ and press **Alt+Shift+Right**. Press **Alt+Shift+Left** to move it back out. To give the step a different main task with no subtasks, drag it onto that task’s **+** strip.
+
+The _Check the slides_ row includes time spent on _Verify the charts_. Open its details to see only the time you tracked on _Check the slides_. On v20.4.0 and earlier, both appear side by side under _Prepare demo_. See [Nest subtasks](docs/public/how-to/nest-subtasks.md) for what happens when you finish, move or delete a group.
 
 ### Clear work you decided against
 
