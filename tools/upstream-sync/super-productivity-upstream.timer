@@ -1,0 +1,10 @@
+[Unit]
+Description=Check Super Productivity upstream for new commits every minute
+
+[Timer]
+OnCalendar=*-*-* *:*:17
+AccuracySec=1s
+Persistent=true
+
+[Install]
+WantedBy=timers.target

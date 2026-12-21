@@ -9,12 +9,16 @@ domain: super-productivity
 For everyday use, start with the [custom user guide](CUSTOM.md).
 The initial private build combines [upstream d91d0882a8](https://github.com/super-productivity/super-productivity/commit/d91d0882a830496ae96c30cb91f41770510e3eea), the [69 contributions](#included-upstream-contributions), parallel timing and the desktop MCP server.
 
-## Daily upstream review
+## Upstream commit reviews
 
-The [sync workflow](https://github.com/zombi-dev/super-productivity-custom/actions/workflows/upstream-sync.yml) checks the public repository’s `master` branch at **04:23 UTC daily**.
-**Run workflow** on the fork’s `master` branch starts the same check immediately.
+The [Linux timer](tools/upstream-sync/super-productivity-upstream.timer) checks the public repository’s `master` branch once a minute while the computer is awake and online.
+When the commit changes, the [watcher](tools/upstream-sync/watch.sh) uses the existing GitHub CLI login to start the [sync workflow](https://github.com/zombi-dev/super-productivity-custom/actions/workflows/upstream-sync.yml).
+The workflow fetches the latest commit and its history. Several commits arriving between checks go into one review together.
 
-- When the fork contains the upstream commit, the job reports **Already current**.
+GitHub also checks at **23 minutes past every hour**, including when the PC is off. Scheduled jobs can run late.
+**Run workflow** on the fork’s `master` branch starts an extra check.
+
+- If the fork or the last review already contains the upstream commit, the job leaves the branch and PR alone.
 - New upstream commits go to [one review PR](https://github.com/zombi-dev/super-productivity-custom/pulls?q=is%3Apr+is%3Aopen+head%3Async%2Fupstream) from `sync/upstream` to `master`.
   The job refreshes its own branch with a lease and stops before replacing unmerged manual work.
   Closing the PR dismisses that revision until upstream advances.
@@ -27,6 +31,19 @@ The [sync workflow](https://github.com/zombi-dev/super-productivity-custom/actio
 The [workflow](.github/workflows/upstream-sync.yml) loads the [script](.github/scripts/upstream-sync.sh) from the triggering fork commit.
 It uses the run’s GitHub token with write access to contents and pull requests. The repository allows local actions only and keeps inherited workflows disabled.
 The GitHub setting for creating and approving pull requests is shared. The script only creates pull requests and updates the review branch.
+
+### Linux watcher
+
+The [user service](tools/upstream-sync/super-productivity-upstream.service) runs a local copy of the watcher at `~/.local/libexec/super-productivity-upstream`.
+It stores only the last dispatched commit ID in the user state directory. A failed dispatch retries on the next check.
+The watcher needs Git and an authenticated GitHub CLI. It runs independently of the desktop app and the web client.
+
+| Operation                                          | Command                                                            |
+| -------------------------------------------------- | ------------------------------------------------------------------ |
+| Check the next run                                 | `systemctl --user status super-productivity-upstream.timer`        |
+| Check recent dispatches                            | `journalctl --user -u super-productivity-upstream.service -n 30`   |
+| Stop local checks and keep the hourly GitHub check | `systemctl --user disable --now super-productivity-upstream.timer` |
+| Resume local checks                                | `systemctl --user enable --now super-productivity-upstream.timer`  |
 
 ## Desktop assistant access
 

@@ -21,6 +21,22 @@ git remote add origin "https://github.com/$repo.git"
 git remote add upstream "https://github.com/$upstream.git"
 git remote set-url --push upstream DISABLED
 
+# Include closed PRs so a dismissed update stays dismissed until upstream moves.
+pr=$(gh api --method GET "repos/$repo/pulls" -f head="${repo%/*}:$branch" -f base=master \
+  -f state=all -f sort=created -f direction=desc -F per_page=1)
+state=$(jq -r '.[0].state // empty' <<<"$pr")
+last=$(jq -r '.[0].head.sha // empty' <<<"$pr")
+if [[ -n $last ]]; then
+  # Every generated proposal has upstream as a direct parent, even on conflict.
+  # Avoid fetching the whole history again on an unchanged hourly check.
+  observed=$(git ls-remote --exit-code --refs upstream refs/heads/master | cut -f1)
+  if gh api "repos/$repo/git/commits/$last" |
+    jq -e --arg tip "$observed" 'any(.parents[]; .sha == $tip)' >/dev/null; then
+    report "Upstream ${observed:0:10} already proposed in $(jq -r '.[0].html_url' <<<"$pr") ($state)."
+    exit 0
+  fi
+fi
+
 # Ancestry survives clock skew, fork-only commits and merge commits.
 git fetch -q --no-tags --filter=blob:none origin refs/heads/master
 base=$(git rev-parse FETCH_HEAD)
@@ -35,17 +51,12 @@ if ! git merge-base "$tip" "$base" >/dev/null; then
   exit 1
 fi
 
-# Include the last closed PR so a dismissed update stays dismissed until upstream moves.
-pr=$(gh api --method GET "repos/$repo/pulls" -f head="${repo%/*}:$branch" -f base=master \
-  -f state=all -f sort=created -f direction=desc -F per_page=1)
-state=$(jq -r '.[0].state // empty' <<<"$pr")
 previous=$(git ls-remote --heads origin "$ref" | cut -f1)
 if [[ -n $previous ]]; then
   git fetch -q --no-tags origin "$ref"
   previous=$(git rev-parse FETCH_HEAD)
 fi
 if [[ $state == closed ]]; then
-  last=$(jq -r '.[0].head.sha' <<<"$pr")
   if [[ $previous != "$last" ]]; then
     number=$(jq -r '.[0].number' <<<"$pr")
     git fetch -q --no-tags origin "refs/pull/$number/head"

@@ -1,0 +1,11 @@
+[Unit]
+Description=Trigger a Super Productivity sync PR when upstream changes
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/libexec/super-productivity-upstream
+StateDirectory=super-productivity-upstream
+StateDirectoryMode=0700
+Environment=GH_PROMPT_DISABLED=1 GIT_TERMINAL_PROMPT=0 GH_HOST=github.com
+NoNewPrivileges=true
+TimeoutStartSec=45s

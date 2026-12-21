@@ -215,4 +215,4 @@ You can view recorded time in the original app. To start a group of timers or us
 
 - [Private downloads and checksums](https://github.com/zombi-dev/super-productivity-custom/releases/latest)
 - [Builds, assistant tools and the complete list of included changes](CUSTOM-REFERENCE.md)
-- [How daily upstream reviews work](CUSTOM-REFERENCE.md#daily-upstream-review)
+- [How the fork checks for new upstream commits](CUSTOM-REFERENCE.md#upstream-commit-reviews)

@@ -1,8 +1,10 @@
 name: Sync Super Productivity upstream
 
 on:
+  # The Linux timer dispatches immediately on a new upstream HEAD.
+  # Reconcile independently if the watcher is offline or misses a change.
   schedule:
-    - cron: '23 4 * * *'
+    - cron: '23 * * * *'
   workflow_dispatch:
 
 permissions:
