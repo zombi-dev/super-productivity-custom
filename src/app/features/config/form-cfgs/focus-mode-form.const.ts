@@ -59,6 +59,13 @@ export const FOCUS_MODE_FORM_CFG: ConfigFormSection<FocusModeConfig> = {
           },
         },
         {
+          key: 'isOpenOverlayOnSessionStart',
+          type: 'checkbox',
+          templateOptions: {
+            label: T.GCF.FOCUS_MODE.L_OPEN_OVERLAY_ON_SESSION_START,
+          },
+        },
+        {
           key: 'isManualBreakStart',
           type: 'checkbox',
           templateOptions: {
