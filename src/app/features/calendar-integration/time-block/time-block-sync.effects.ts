@@ -24,6 +24,7 @@ import { PlannerActions } from '../../planner/store/planner.actions';
 import { PluginHttpService } from '../../../plugins/issue-provider/plugin-http.service';
 import { PluginIssueProviderRegistryService } from '../../../plugins/issue-provider/plugin-issue-provider-registry.service';
 import { selectEnabledIssueProviders } from '../../issue/store/issue-provider.selectors';
+import { ICAL_TYPE } from '../../issue/issue.const';
 import { IssueProviderPluginType, isPluginIssueProvider } from '../../issue/issue.model';
 import { IssueProviderActions } from '../../issue/store/issue-provider.actions';
 import { SnackParams } from '../../../core/snack/snack.model';
@@ -416,14 +417,28 @@ export class TimeBlockSyncEffects {
     );
   }
 
+  private _isCalendarEventTask(task: Task, ctx: TimeBlockContext): boolean {
+    if (!task.issueId) {
+      return false;
+    }
+    if (task.issueProviderId === ctx.providerId || task.issueType === ICAL_TYPE) {
+      return true;
+    }
+    if (!task.issueType) {
+      return false;
+    }
+    const provider = this._pluginRegistry.getProvider(task.issueType);
+    return !!(provider?.useAgendaView || provider?.definition.timeBlock);
+  }
+
   private async _upsertEvent(
     ctx: TimeBlockContext,
     task: Task,
     dueWithTime: number,
   ): Promise<void> {
-    // An imported task is already represented by its source calendar event.
-    // Writing a second, task-id-based time block to the same provider duplicates it.
-    if (task.issueId && task.issueProviderId === ctx.providerId) {
+    // A task created from a calendar event is already on a calendar; writing a
+    // task-id-based time block for it duplicates the meeting (#9206, #12524).
+    if (this._isCalendarEventTask(task, ctx)) {
       return;
     }
 
