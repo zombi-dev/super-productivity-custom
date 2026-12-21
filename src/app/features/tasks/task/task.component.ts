@@ -237,7 +237,11 @@ export class TaskComponent implements OnDestroy, AfterViewInit {
   showUndoneAnimation = signal(false);
 
   // Use shared signals from services to avoid creating 600+ subscriptions on initial render
-  isCurrent = computed(() => this._taskService.currentTaskId() === this.task().id);
+  isCurrent = computed(
+    () =>
+      this._taskService.currentTaskId() === this.task().id ||
+      this._taskService.parallel.ids().has(this.task().id),
+  );
   isWontDo = computed(() => isWontDoTask(this.task()));
   isSelected = computed(() => this._taskService.selectedTaskId() === this.task().id);
   // Part of the transient multi-selection (modifier click, Shift+Arrow, X,
@@ -862,13 +866,19 @@ export class TaskComponent implements OnDestroy, AfterViewInit {
     this._taskService.remove(this.task());
   }
 
-  startTask(): void {
-    this._taskService.setCurrentId(this.task().id);
+  startTask(event?: MouseEvent): void {
+    if (event?.ctrlKey || event?.metaKey) {
+      event.stopPropagation();
+      this._taskService.parallel.start(this.task().id);
+    } else {
+      this._taskService.setCurrentId(this.task().id);
+    }
     this.focusSelf();
   }
 
   pauseTask(): void {
-    this._taskService.pauseCurrent();
+    if (!this._taskService.parallel.stop(this.task().id))
+      this._taskService.pauseCurrent();
   }
 
   togglePlayPause(): void {

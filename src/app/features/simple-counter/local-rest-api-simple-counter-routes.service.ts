@@ -16,8 +16,32 @@ import {
 } from '../../core/electron/local-rest-api-response';
 import { DateService } from '../../core/date/date.service';
 import { isValidDBDateStr } from '../../util/get-db-date-str';
+import { EMPTY_SIMPLE_COUNTER } from './simple-counter.const';
 import { SimpleCounter, SimpleCounterType } from './simple-counter.model';
 import { SimpleCounterService } from './simple-counter.service';
+
+interface HabitFields {
+  title?: string;
+  icon?: string;
+  isEnabled?: boolean;
+  isHideButton?: boolean;
+  isTrackStreaks?: boolean;
+  streakMinValue?: number;
+  streakDirection?: 'build' | 'avoid';
+  streakWeeklyFrequency?: number;
+  type?: SimpleCounterType.ClickCounter | SimpleCounterType.StopWatch;
+}
+const HABIT_KEYS = new Set([
+  'title',
+  'icon',
+  'isEnabled',
+  'isHideButton',
+  'isTrackStreaks',
+  'streakMinValue',
+  'streakDirection',
+  'streakWeeklyFrequency',
+  'type',
+]);
 
 interface SetValueFields {
   date?: string;
@@ -50,6 +74,50 @@ export class LocalRestApiSimpleCounterRoutesService implements LocalRestApiFeatu
     const segments = request.path.split('/').filter(Boolean);
     if (segments[0] !== 'simple-counters') {
       return undefined;
+    }
+
+    if (request.source === 'mcp') {
+      const create = segments.length === 1 && method === 'POST';
+      const edit = segments.length === 2 && (method === 'PATCH' || method === 'DELETE');
+      if (create || edit) {
+        const id = segments[1];
+        if (edit && !(await this._getCounter(id)))
+          return this._counterNotFound(requestId);
+        if (method === 'DELETE') {
+          this._simpleCounterService.deleteSimpleCounter(id);
+          return createSuccessResponse(requestId, 200, { id, deleted: true });
+        }
+        const parsed = this._parseBody(requestId, body, HABIT_KEYS, (b) =>
+          typia.validate<HabitFields>(b),
+        );
+        if (!parsed.ok) return parsed.response;
+        const fields = parsed.value;
+        if ((create || fields.title !== undefined) && !fields.title?.trim())
+          return this._invalid(requestId, 'Missing title');
+        if (edit && fields.type !== undefined)
+          return this._invalid(requestId, 'Type cannot be changed');
+        const frequency = fields.streakWeeklyFrequency;
+        if (
+          frequency !== undefined &&
+          (!Number.isInteger(frequency) || frequency < 1 || frequency > 7)
+        ) {
+          return this._invalid(requestId, 'Frequency must be from one to seven days');
+        }
+        const changes: Partial<SimpleCounter> =
+          frequency === undefined
+            ? fields
+            : { ...fields, streakMode: 'weekly-frequency' };
+        if (create) {
+          const created = this._simpleCounterService.addSimpleCounter({
+            ...EMPTY_SIMPLE_COUNTER,
+            isEnabled: true,
+            ...changes,
+          });
+          return createSuccessResponse(requestId, 201, await this._getCounter(created));
+        }
+        this._simpleCounterService.updateSimpleCounter(id, changes);
+        return createSuccessResponse(requestId, 200, await this._getCounter(id));
+      }
     }
 
     if (segments.length === 1 && method === 'GET') {

@@ -72,6 +72,40 @@
             [currentTaskId]="currentTaskId()"
             [hasTrackableTasks]="hasTrackableTasks()"
           ></play-button>
+          @if (taskService.parallel.ids().size) {
+            <button
+              mat-icon-button
+              [matMenuTriggerFor]="runningTimers"
+              [matTooltip]="T.F.TASK.CMP.PARALLEL_TIMERS | translate"
+              [attr.aria-label]="T.F.TASK.CMP.PARALLEL_TIMERS | translate"
+            >
+              +{{ taskService.parallel.ids().size }}
+            </button>
+            <mat-menu #runningTimers="matMenu">
+              @if (currentTask(); as main) {
+                <button
+                  mat-menu-item
+                  (click)="taskService.parallel.stop(main.id)"
+                >
+                  <mat-icon>pause</mat-icon>{{ main.title }}
+                </button>
+              }
+              @for (extra of taskService.parallel.tasks(); track extra.id) {
+                <button
+                  mat-menu-item
+                  (click)="taskService.parallel.stop(extra.id)"
+                >
+                  <mat-icon>pause</mat-icon>{{ extra.title }}
+                </button>
+              }
+              <button
+                mat-menu-item
+                (click)="taskService.pauseCurrent()"
+              >
+                <mat-icon>stop</mat-icon>{{ T.F.TASK.CMP.PAUSE_ALL | translate }}
+              </button>
+            </mat-menu>
+          }
         }
 
         <!-- Not gated on isDataLoaded: the shell paints before op-log hydration

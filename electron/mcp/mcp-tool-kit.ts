@@ -53,7 +53,7 @@ export const MAX_RESPONSE_BYTES = 256 * 1024;
 const ID_PATTERN = /^[A-Za-z0-9_-]{1,200}$/;
 
 export interface RendererRequest {
-  method: 'GET' | 'POST';
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   path: string;
   query?: Record<string, string>;
   body?: unknown;

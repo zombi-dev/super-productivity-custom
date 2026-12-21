@@ -910,6 +910,9 @@ const post = (body, headers = {}, method = 'POST', urlPath = '/mcp') =>
       {
         host: '127.0.0.1',
         port: PORT,
+        // The settings tests stop and rebind this listener between requests.
+        // Never borrow a pooled socket belonging to the previous instance.
+        agent: false,
         method,
         path: urlPath,
         headers: {
@@ -1299,4 +1302,112 @@ test('disabling assistant access refuses calls and stops the listener', async ()
     isEnabled: false,
     scopes: ['tasks:capture'],
   });
+});
+
+test('workspace tools need an explicit additional grant and reject malformed writes', async () => {
+  const { forward, calls } = fakeForward();
+  const ordinary = ['tasks:read', 'tasks:read_notes', 'tasks:capture', 'tasks:track'];
+  const full = () => [...ordinary, 'workspace:manage'];
+  const all = tools.listGrantedTools(full());
+  assert.equal(new Set(all.map((t) => t.name)).size, all.length);
+  assert.ok(all.length >= 52);
+  assert.equal(tools.isToolGranted('delete_project', ordinary), false);
+  assert.equal(
+    (await tools.runTool('delete_task', { id: 't1' }, () => ordinary, forward)).isError,
+    true,
+  );
+  for (const [name, input] of [
+    ['delete_task', { id: '../notes' }],
+    ['delete_habit', { id: '__proto__' }],
+    ['update_task', { id: 't1', timeSpent: 12 }],
+    ['update_task', { id: 't1', tagIds: ['TODAY'] }],
+    ['log_time', { id: 't1', date: '2026-11-03', duration: -1 }],
+    ['bulk_update_tasks', { ids: ['t1', 't1'], isDone: true }],
+    ['bulk_update_tasks', { ids: ['t1', '../'], isDone: true }],
+    ['get_worklog', { from: '2026-02-30', to: '2026-03-01' }],
+  ])
+    assert.equal((await tools.runTool(name, input, full, forward)).isError, true, name);
+  assert.deepEqual(calls, []);
+});
+
+test('workspace reads project only requested data and obey revocation before responding', async () => {
+  let access = true;
+  const scopes = () => (access ? ['workspace:manage'] : []);
+  const response = {
+    status: 200,
+    body: {
+      ok: true,
+      data: [
+        { id: 'p1', title: 'A', privateCfg: 'no' },
+        { id: 'p2', title: 'B' },
+      ],
+    },
+  };
+  const result = await tools.runTool(
+    'list_project_details',
+    { limit: 1 },
+    scopes,
+    async () => response,
+  );
+  assert.deepEqual(result.structuredContent, {
+    items: [{ id: 'p1', title: 'A' }],
+    total: 2,
+    nextOffset: 1,
+  });
+  const revoked = await tools.runTool('list_project_details', {}, scopes, async () => {
+    access = false;
+    return response;
+  });
+  assert.equal(revoked.isError, true);
+  assert.equal(revoked.structuredContent, undefined);
+});
+
+test('a bulk update stops on failure, reports partial progress and never repeats a write', async () => {
+  const calls = [];
+  const reply = await tools.runTool(
+    'bulk_update_tasks',
+    { ids: ['a', 'b', 'c'], isDone: true },
+    () => ['workspace:manage'],
+    async (req) => {
+      calls.push(req);
+      if (req.path === '/tasks/b') throw new Error('timeout');
+      return { status: 200, body: { ok: true, data: { id: 'a' } } };
+    },
+  );
+  assert.equal(reply.isError, true);
+  assert.deepEqual(reply.structuredContent.completedIds, ['a']);
+  assert.equal(reply.structuredContent.failedId, 'b');
+  assert.deepEqual(
+    calls.map((c) => c.path),
+    ['/tasks/a', '/tasks/b'],
+  );
+  for (const req of calls) {
+    assert.equal(req.method, 'PATCH');
+    assert.equal(req.source, 'mcp');
+    assert.deepEqual(req.body, { isDone: true });
+  }
+});
+
+test('worklog omits parent rollups and includes only dates in the requested range', async () => {
+  const result = await tools.runTool(
+    'get_worklog',
+    { from: '2026-12-20', to: '2026-12-21' },
+    () => ['workspace:manage'],
+    async (req) => {
+      assert.equal(req.query.source, 'all');
+      assert.equal(req.query.includeDone, 'true');
+      return {
+        status: 200,
+        body: {
+          ok: true,
+          data: [
+            { id: 'a', subTaskIds: ['b'], timeSpentOnDay: { '2026-12-21': 3000 } },
+            { id: 'b', timeSpentOnDay: { '2026-12-19': 1000, '2026-12-21': 3000 } },
+            { id: 'c', timeSpentOnDay: { '2026-12-21': 4000 } },
+          ],
+        },
+      };
+    },
+  );
+  assert.equal(result.structuredContent.totalMs, 7000);
 });

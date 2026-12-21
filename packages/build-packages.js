@@ -199,7 +199,7 @@ async function buildPlugin(plugin) {
     // Run build command if specified
     if (plugin.buildCommand) {
       log(`  Building...`, colors.yellow);
-      await execAsync(`cd ${pluginPath} && ${plugin.buildCommand}`);
+      await execAsync(plugin.buildCommand, { cwd: pluginPath });
     }
 
     // Copy files to assets if not skipped

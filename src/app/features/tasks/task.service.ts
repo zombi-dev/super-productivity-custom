@@ -1,3 +1,4 @@
+import { ParallelTimers } from './parallel-timers';
 import { nanoid } from 'nanoid';
 import typia from 'typia';
 import { distinctUntilChanged, first, map, take, withLatestFrom } from 'rxjs/operators';
@@ -183,8 +184,6 @@ export class TaskService {
     () => this._globalConfigService.appFeatures().isTimeTrackingEnabled,
   );
 
-  // META FIELDS
-  // -----------
   currentTaskProgress$: Observable<number> = this.currentTask$.pipe(
     map((task) =>
       task && task.timeEstimate > 0 ? task.timeSpent / task.timeEstimate : 0,
@@ -194,6 +193,12 @@ export class TaskService {
   private _lastFocusedTaskEl: WeakRef<HTMLElement> | null = null;
   private _taskEntities = this._store.selectSignal(selectTaskEntities);
 
+  readonly parallel = new ParallelTimers(
+    this.currentTaskId,
+    this._taskEntities,
+    (id) => this.setCurrentId(id),
+    () => this._flushAccumulatedTimeSpent(),
+  );
   private _unsyncedContexts: Map<
     string,
     { contextType: 'TAG' | 'PROJECT'; contextId: string; date: string }
@@ -214,6 +219,9 @@ export class TaskService {
       true,
     );
 
+    this.taskFeatureState$
+      .pipe(takeUntilDestroyed())
+      .subscribe((state) => this.parallel.reconcile(state));
     // time tracking with batch sync
     this._timeTrackingService.tick$
       .pipe(
@@ -221,16 +229,11 @@ export class TaskService {
       )
       .subscribe(([tick, currentTask, isImportInProgress]) => {
         if (currentTask?.id && !isImportInProgress) {
-          // Update local state immediately (existing behavior)
-          this.addTimeSpent(currentTask, tick.duration, tick.date);
-
-          // Accumulate for batch sync
-          this._taskTimeSync.accumulate(currentTask.id, tick.duration, tick.date);
-
-          // Track contexts for TIME_TRACKING sync
-          this._trackContextsForSync(currentTask, tick.date);
-
-          // Check if it's time to sync (every 5 minutes)
+          for (const task of this.parallel.tick(currentTask, tick.duration, tick.date)) {
+            this.addTimeSpent(task, tick.duration, tick.date);
+            this._taskTimeSync.accumulate(task.id, tick.duration, tick.date);
+            this._trackContextsForSync(task, tick.date);
+          }
           if (this._taskTimeSync.shouldFlush()) {
             this._flushAccumulatedTimeSpent();
           }
@@ -300,10 +303,7 @@ export class TaskService {
     }
   }
 
-  /**
-   * Flush accumulated time tracking data to sync.
-   * Called before app goes to background or closes.
-   */
+  /** Flush before the app goes to the background or closes. */
   flushAccumulatedTimeSpent(): void {
     this._flushAccumulatedTimeSpent();
   }
@@ -312,9 +312,6 @@ export class TaskService {
     return this._store.pipe(select(selectMainTasksWithoutTag, { tagId }));
   }
 
-  // META
-
-  // ----
   setCurrentId(id: string | null): void {
     if (id) {
       this._store.dispatch(setCurrentTask({ id }));

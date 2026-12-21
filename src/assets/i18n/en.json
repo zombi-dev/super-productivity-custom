@@ -1932,6 +1932,10 @@
         "TOGGLE_SUB_TASK_VISIBILITY": "Toggle subtask visibility",
         "TOGGLE_TAGS": "Toggle tags",
         "TRACK_TIME": "Start tracking time",
+        "PARALLEL_TIMERS": "Manage running timers",
+        "PAUSE_ALL": "Pause all timers",
+        "TRACK_PARALLEL": "Track alongside current task",
+        "TRACK_PARALLEL_HINT": "Ctrl or ⌘ + click to track alongside the current task",
         "TRACK_TIME_STOP": "Pause tracking time",
         "UNSCHEDULE_TASK": "Unschedule task",
         "UPDATE_ISSUE_DATA": "Update issue data"
@@ -2984,6 +2988,7 @@
       "ASSISTANT_ACCESS_SCOPE_READ": "Read tasks: titles, status, dates, projects and tags",
       "ASSISTANT_ACCESS_SCOPE_READ_NOTES": "Also read task notes",
       "ASSISTANT_ACCESS_SCOPE_CAPTURE": "Add new tasks to the Inbox",
+      "ASSISTANT_ACCESS_SCOPE_MANAGE": "Full workspace access, including notes, timers, history and deleting tasks, projects, tags, habits and repeat rules. This grants access independently of the switches above.",
       "ASSISTANT_ACCESS_SCOPE_TRACK": "Start, switch and stop time tracking",
       "ASSISTANT_ACCESS_KEY": "Access key",
       "ASSISTANT_ACCESS_KEY_GENERATE": "Generate access key",

@@ -249,6 +249,7 @@ describe('MainHeaderComponent layout', () => {
         {
           provide: TaskService,
           useValue: {
+            parallel: { ids: signal(new Set<string>()) },
             currentTaskId: signal(null),
             currentTask$: EMPTY,
             currentTaskProgress$: EMPTY,
@@ -475,6 +476,7 @@ describe('MainHeaderComponent action placement', () => {
           useValue: {
             currentTaskParentOrCurrent$: of(null),
             currentTask$: of(null),
+            parallel: { ids: signal(new Set<string>()) },
             currentTaskId,
           },
         },

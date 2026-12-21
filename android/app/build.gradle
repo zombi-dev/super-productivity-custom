@@ -18,7 +18,7 @@ def releaseConfigFields = getBuildConfigFields(appConfig, false)
 
 android {
     defaultConfig {
-        applicationId "com.superproductivity.superproductivity"
+        applicationId "com.superproductivity.superproductivity.custom"
         minSdkVersion 24
         targetSdkVersion 36
         compileSdk 36
@@ -29,7 +29,7 @@ android {
 
     signingConfigs{
         release{
-            storeFile file("../../keystore.jks")
+            storeFile file(System.getenv("RELEASE_KEYSTORE_PATH") ?: "../../keystore.jks")
             storePassword System.getenv("RELEASE_KEYSTORE_PASSWORD")
             keyAlias System.getenv("RELEASE_KEYSTORE_ALIAS")
             keyPassword System.getenv("RELEASE_KEY_PASSWORD")

@@ -189,6 +189,7 @@ export class IdleEffects {
           enabledSimpleStopWatchCounters,
           isFocusSessionRunning,
           taskIdAtIdleStart: this._taskService.currentTaskId(),
+          extraTimers: this._taskService.parallel?.idleAdjustments(idleTime) ?? [],
         }),
       ),
       // Guard: defer idle state changes during sync - CRITICAL because this effect
@@ -207,6 +208,7 @@ export class IdleEffects {
       map(
         ({
           taskIdAtIdleStart,
+          extraTimers,
           idleTime,
           enabledSimpleStopWatchCounters,
           isFocusSessionRunning,
@@ -224,6 +226,9 @@ export class IdleEffects {
           if (tid) {
             lastCurrentTaskId = tid;
             // remove idle time already tracked
+            for (const { id, date, duration } of extraTimers) {
+              if (duration > 0) this._taskService.removeTimeSpent(id, duration, date);
+            }
             this._taskService.removeTimeSpent(tid, idleTime);
             this._taskService.setCurrentId(null);
           } else {

@@ -274,6 +274,35 @@
   }
   @if (
     isTimeTrackingEnabled() &&
+    tracking.currentTaskId() &&
+    !task.isDone &&
+    !isCurrent &&
+    !task.subTaskIds.length
+  ) {
+    @if (tracking.parallel.ids().has(task.id)) {
+      <button
+        (click)="pauseTask()"
+        mat-menu-item
+      >
+        <span class="menuItemLeft"
+          ><mat-icon>pause</mat-icon>{{ T.F.TASK.CMP.TRACK_TIME_STOP | translate }}</span
+        >
+      </button>
+    } @else {
+      <button
+        (click)="tracking.parallel.start(task.id)"
+        mat-menu-item
+      >
+        <span class="menuItemLeft"
+          ><mat-icon>playlist_play</mat-icon
+          >{{ T.F.TASK.CMP.TRACK_PARALLEL | translate }}</span
+        >
+      </button>
+    }
+  }
+  @if (
+    isTimeTrackingEnabled() &&
+    !tracking.parallel.ids().has(task.id) &&
     (isTouchActive() || !isAdvancedControls()) &&
     !task.isDone &&
     !isCurrent &&

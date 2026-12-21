@@ -168,6 +168,118 @@ async function launch() {
     assert.equal((await call('get_current_task')).structuredContent.task.id, id);
     assert.equal((await call('stop_tracking')).isError, undefined);
     assert.equal((await call('get_current_task')).structuredContent.task, null);
+    await page.evaluate(() =>
+      window.ea.setAssistantAccessScopes([
+        'tasks:read',
+        'tasks:read_notes',
+        'tasks:capture',
+        'tasks:track',
+        'workspace:manage',
+      ]),
+    );
+    const tools = (await rpc('tools/list', {})).body.result.tools;
+    assert.ok(tools.length >= 50);
+    const invoke = async (name, input = {}) => {
+      const reply = await call(name, input);
+      assert.equal(
+        reply.isError,
+        undefined,
+        name + ' ' + reply.content[0].text.slice(0, 150),
+      );
+      return reply.structuredContent;
+    };
+    const result = async (name, input) => (await invoke(name, input)).result;
+    const project = await result('create_project', { title: 'Timer project' });
+    const tag = await result('create_tag', { title: 'Timer tag', color: '#337799' });
+    const other = await result('create_task_detailed', {
+      title: 'Second timer',
+      projectId: project.id,
+      tagIds: [tag.id],
+      timeEstimate: 60000,
+    });
+    assert.ok(other.id);
+    assert.equal(other.projectId, project.id);
+    assert.deepEqual(other.tagIds, [tag.id]);
+    await result('start_parallel_timer', { id });
+    await result('start_parallel_timer', { id: other.id });
+    await result('start_parallel_timer', { id: other.id });
+    assert.equal((await invoke('list_running_timers')).total, 2);
+    await expect
+      .poll(async () =>
+        (await invoke('list_running_timers')).items.every((t) => t.timeSpent > 0),
+      )
+      .toBe(true);
+    await result('stop_timer', { id });
+    assert.equal((await invoke('list_running_timers')).items[0].id, other.id);
+    await result('stop_timer', { id: other.id });
+    assert.equal((await invoke('list_running_timers')).total, 0);
+    const today = (await result('get_workspace_status')).todayStr;
+    assert.ok(today);
+    await result('set_daily_time', { id: other.id, date: today, duration: 3000 });
+    await result('log_time', { id: other.id, date: today, duration: 2000 });
+    assert.equal((await result('get_task_details', { id: other.id })).timeSpent, 5000);
+    assert.equal(
+      (await invoke('get_worklog', { from: today, to: today, projectId: project.id }))
+        .totalMs,
+      5000,
+    );
+    assert.deepEqual(
+      (await invoke('bulk_update_tasks', { ids: [id, other.id], timeEstimate: 30000 }))
+        .completedIds,
+      [id, other.id],
+    );
+    assert.equal(
+      (await result('update_task', { id: other.id, notes: 'changed', priority: 'high' }))
+        .notes,
+      'changed',
+    );
+    assert.equal((await result('complete_task', { id: other.id })).isDone, true);
+    assert.equal((await result('reopen_task', { id: other.id })).isDone, false);
+    const note = await result('create_note', {
+      content: 'Timer note',
+      projectId: project.id,
+    });
+    assert.ok(note.id);
+    await result('update_note', { id: note.id, content: 'Edited note' });
+    assert.equal((await result('get_note', { id: note.id })).content, 'Edited note');
+    await result('delete_note', { id: note.id });
+    const habit = await result('create_habit', { title: 'Stretch' });
+    await result('increment_habit', { id: habit.id, by: 2 });
+    assert.equal((await result('get_habit', { id: habit.id })).countOnDay[today], 2);
+    await result('delete_habit', { id: habit.id });
+    const repeat = await result('create_repeat_rule', {
+      taskId: other.id,
+      quickSetting: 'DAILY',
+      startDate: today,
+    });
+    await result('update_repeat_rule', { id: repeat.id, isPaused: true });
+    await result('delete_repeat_rule', { id: repeat.id });
+    assert.equal((await call('delete_task', { id: '../status' })).isError, true);
+    const child = await result('create_task_detailed', {
+      parentId: other.id,
+      title: 'Child',
+    });
+    assert.equal(child.parentId, other.id);
+    assert.equal((await call('start_parallel_timer', { id: other.id })).isError, true);
+    await result('delete_task', { id: child.id });
+    await result('archive_task', { id: other.id });
+    assert.equal(
+      (
+        await invoke('search_tasks', {
+          source: 'archived',
+          includeDone: true,
+          query: 'Second timer',
+        })
+      ).total,
+      1,
+    );
+    await result('restore_task', { id: other.id });
+    await result('delete_task', { id: other.id });
+    console.log(
+      'PASS',
+      tools.length,
+      'MCP tools registered, parallel tracking, time, tasks, tags, projects, notes, habits, recurrence, archive and restore',
+    );
     await page.evaluate(() => window.ea.setLocalRestApiEnabled(true));
     await app.close();
     app = undefined;

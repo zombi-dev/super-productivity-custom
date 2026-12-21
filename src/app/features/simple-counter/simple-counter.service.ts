@@ -338,15 +338,10 @@ export class SimpleCounterService implements OnDestroy {
     this._store$.dispatch(turnOffAllSimpleCounterCounters());
   }
 
-  addSimpleCounter(simpleCounter: SimpleCounter): void {
-    this._store$.dispatch(
-      addSimpleCounter({
-        simpleCounter: {
-          ...simpleCounter,
-          id: nanoid(),
-        },
-      }),
-    );
+  addSimpleCounter(simpleCounter: SimpleCounter): string {
+    const id = nanoid();
+    this._store$.dispatch(addSimpleCounter({ simpleCounter: { ...simpleCounter, id } }));
+    return id;
   }
 
   deleteSimpleCounter(id: string): void {

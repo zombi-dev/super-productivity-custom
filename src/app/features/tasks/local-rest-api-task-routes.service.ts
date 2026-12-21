@@ -427,6 +427,58 @@ export class LocalRestApiTaskRoutesService implements LocalRestApiFeatureRoutes 
     const { method, path, requestId, body, query } = payload;
     const segments = path.split('/').filter(Boolean);
 
+    if (
+      payload.source === 'mcp' &&
+      segments[0] === 'assistant' &&
+      segments[1] === 'timers'
+    ) {
+      const timers = this._taskService.parallel;
+      const primary = this._taskService.currentTaskId();
+      if (segments.length === 2 && method === 'GET') {
+        const main = await firstValueFrom(this._taskService.currentTask$);
+        return createSuccessResponse(
+          requestId,
+          200,
+          [...(main ? [main] : []), ...timers.tasks()].map(
+            ({ id, title, timeSpent, timeEstimate }) => ({
+              id,
+              title,
+              timeSpent,
+              timeEstimate,
+              isPrimary: id === primary,
+            }),
+          ),
+        );
+      }
+      if (segments.length !== 3) return undefined;
+      const id = segments[2];
+      if (method === 'POST') {
+        const task = await this._getTaskById(id);
+        const archived = await firstValueFrom(this._projectService.archived$);
+        if (
+          !this._taskService.isTimeTrackingEnabled() ||
+          !task ||
+          archived.some((p) => p.id === task.projectId) ||
+          !timers.start(id)
+        ) {
+          return createErrorResponse(
+            requestId,
+            400,
+            'NOT_TRACKABLE',
+            'Choose an open task without subtasks.',
+          );
+        }
+      } else if (method === 'DELETE') {
+        if (!timers.stop(id) && id === primary) this._taskService.pauseCurrent();
+      } else {
+        return undefined;
+      }
+      return createSuccessResponse(requestId, 200, {
+        primaryId: this._taskService.currentTaskId(),
+        additionalIds: [...timers.ids()],
+      });
+    }
+
     if (method === 'GET' && path === '/status') {
       return this._handleGetStatus(requestId);
     }

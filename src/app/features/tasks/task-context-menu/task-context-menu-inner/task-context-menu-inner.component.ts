@@ -248,6 +248,7 @@ export class TaskContextMenuInnerComponent implements OnInit, AfterViewInit, OnD
   quickDates: (QuickDate & { dayStr: string })[] = [];
 
   isCurrent: boolean = false;
+  readonly tracking = this._taskService;
   /** A linked Plainspace task still assigned to me: it can be handed off. */
   isPlainspaceHandoff: boolean = false;
   readonly plainspaceMembers = signal<PlainspaceMember[] | null>(null);
@@ -677,7 +678,7 @@ export class TaskContextMenuInnerComponent implements OnInit, AfterViewInit, OnD
   }
 
   pauseTask(): void {
-    this._taskService.pauseCurrent();
+    if (!this.tracking.parallel.stop(this.task.id)) this._taskService.pauseCurrent();
   }
 
   estimateTime(): void {

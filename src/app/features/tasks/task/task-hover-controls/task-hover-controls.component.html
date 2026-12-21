@@ -13,10 +13,10 @@
     </button>
   } @else {
     <button
-      (click)="parent.startTask()"
+      (click)="parent.startTask($event)"
       title="{{ T.F.TASK.CMP.TRACK_TIME | translate }} {{
         kb.togglePlay ? '[' + kb.togglePlay + ']' : ''
-      }}"
+      }} · {{ T.F.TASK.CMP.TRACK_PARALLEL_HINT | translate }}"
       class="ico-btn start-task-btn"
       color=""
       mat-icon-button

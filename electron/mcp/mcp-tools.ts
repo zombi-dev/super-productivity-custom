@@ -1,3 +1,4 @@
+import { workspaceTools } from './workspace-tools';
 import {
   AssistantAccessScope,
   ASSISTANT_CAPTURE_PATH,
@@ -688,6 +689,7 @@ const ALL_TOOLS: ToolSpec[] = [
   createTask,
   setCurrentTask,
   stopTracking,
+  ...workspaceTools,
 ];
 
 const isGranted = (tool: ToolSpec, scopes: readonly AssistantAccessScope[]): boolean =>

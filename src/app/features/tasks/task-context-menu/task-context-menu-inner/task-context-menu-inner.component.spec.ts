@@ -90,6 +90,7 @@ describe('TaskContextMenuInnerComponent', () => {
     taskArchiveOrchestrator = jasmine.createSpyObj('TaskArchiveOrchestratorService', [
       'getArchiveTasksForRepeatCfgId',
     ]);
+    Object.assign(taskService, { parallel: { ids: signal(new Set<string>()) } });
     taskService.currentTaskId.and.returnValue('some-id');
     focusModeService = jasmine.createSpyObj<FocusModeService>('FocusModeService', [
       'tryStartSessionForTask',
