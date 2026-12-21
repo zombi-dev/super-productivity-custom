@@ -75,5 +75,3 @@ jobs:
           temporaryPublicStorage: true
           runs: 1
           budgetPath: './tools/lighthouse/budget.json'
-
-# Register for manual deactivation in this private fork.

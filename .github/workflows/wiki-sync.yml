@@ -176,5 +176,3 @@ jobs:
             echo "::warning::No changes found to be committed."
             echo "*No changes found to be committed.*" >> "$GITHUB_STEP_SUMMARY"
           fi
-
-# Register for manual deactivation in this private fork.

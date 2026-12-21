@@ -100,5 +100,3 @@ jobs:
           npm pkg set version="$VERSION"
           # prepack cleans and builds dist/.
           npm publish --provenance --access public
-
-# Register for manual deactivation in this private fork.

@@ -237,5 +237,3 @@ jobs:
           export PKG_PATH="${pkgs[0]}"
           echo "Submitting $PKG_PATH (submit_for_review=$SUBMIT_FOR_REVIEW)"
           bundle exec fastlane mac release
-
-# Register for manual deactivation in this private fork.

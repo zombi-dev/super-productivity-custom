@@ -592,5 +592,3 @@ jobs:
           fi
           echo "✗ WebDAV E2E did not pass (result: ${RESULT})."
           exit 1
-
-# Register for manual deactivation in this private fork.

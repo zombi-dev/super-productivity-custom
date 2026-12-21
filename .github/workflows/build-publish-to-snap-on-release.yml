@@ -147,5 +147,3 @@ jobs:
 #      - run: snapcraft upload .tmp/app-builds/superProductivity*.snap --release stable
 #        env:
 #          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
-
-# Register for manual deactivation in this private fork.

@@ -107,5 +107,3 @@ jobs:
         run: >
           gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY"
           --body "🤖 Automated reproduction attempt failed before it could report. See $RUN_URL"
-
-# Register for manual deactivation in this private fork.

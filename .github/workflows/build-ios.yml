@@ -212,5 +212,3 @@ jobs:
           export IPA_PATH="${ipas[0]}"
           echo "Submitting $IPA_PATH (submit_for_review=$SUBMIT_FOR_REVIEW)"
           bundle exec fastlane ios release
-
-# Register for manual deactivation in this private fork.

@@ -60,5 +60,3 @@ jobs:
             if [[ "$unknown" == 0 ]]; then break; fi
             sleep 20
           done
-
-# Register for manual deactivation in this private fork.

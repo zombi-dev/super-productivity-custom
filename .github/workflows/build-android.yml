@@ -315,5 +315,3 @@ jobs:
           status: completed
           inAppUpdatePriority: 2
           whatsNewDirectory: build/generated-release-notes/play-store
-
-# Register for manual deactivation in this private fork.

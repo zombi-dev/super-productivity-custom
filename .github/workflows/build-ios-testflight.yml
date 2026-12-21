@@ -163,5 +163,3 @@ jobs:
           path: ${{ runner.temp }}/App.xcarchive.tar.gz
           if-no-files-found: error
           retention-days: 7
-
-# Register for manual deactivation in this private fork.

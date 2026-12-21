@@ -137,5 +137,3 @@ jobs:
           POSTGRES_IMAGE: public.ecr.aws/docker/library/postgres:16-alpine
           CADDY_IMAGE: public.ecr.aws/docker/library/caddy:2.11-alpine
         run: packages/super-sync-server/self-host/smoke-test.sh
-
-# Register for manual deactivation in this private fork.

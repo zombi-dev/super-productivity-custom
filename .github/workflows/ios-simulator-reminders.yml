@@ -76,5 +76,3 @@ jobs:
           name: ios-simulator-reminders
           path: ${{ runner.temp }}/ios-sim-reminders/out
           if-no-files-found: warn
-
-# Register for manual deactivation in this private fork.

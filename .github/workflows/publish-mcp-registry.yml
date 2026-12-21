@@ -50,5 +50,3 @@ jobs:
       - name: Publish
         working-directory: tools/mcp-registry
         run: $RUNNER_TEMP/mcp-publisher publish
-
-# Register for manual deactivation in this private fork.

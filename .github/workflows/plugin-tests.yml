@@ -142,5 +142,3 @@ jobs:
         run: npm ci --workspace=@super-productivity/plugin-api --ignore-scripts --no-audit --no-fund
       - name: Typecheck and pack the starter
         run: npm run plugin-starter:check
-
-# Register for manual deactivation in this private fork.

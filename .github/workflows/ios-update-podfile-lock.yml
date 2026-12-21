@@ -44,5 +44,3 @@ jobs:
         with:
           name: podfile-lock
           path: ios/App/Podfile.lock
-
-# Register for manual deactivation in this private fork.

@@ -242,5 +242,3 @@ jobs:
               );
             }
             if (typeError) core.setFailed(typeError);
-
-# Register for manual deactivation in this private fork.

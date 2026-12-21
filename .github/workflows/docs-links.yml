@@ -92,5 +92,3 @@ jobs:
         env:
           DOCS_LYCHEE_OFFLINE: '1'
         run: bash .agents/skills/diataxis/scripts/checks.sh
-
-# Register for manual deactivation in this private fork.

@@ -146,5 +146,3 @@ jobs:
             android/app/build/outputs/mapping/
           if-no-files-found: ignore
           retention-days: 14
-
-# Register for manual deactivation in this private fork.

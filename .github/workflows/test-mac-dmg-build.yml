@@ -118,5 +118,3 @@ jobs:
           name: mac-dmg-build
           path: .tmp/app-builds/*.dmg
           if-no-files-found: error
-
-# Register for manual deactivation in this private fork.
