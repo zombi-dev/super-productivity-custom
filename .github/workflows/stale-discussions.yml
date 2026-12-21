@@ -50,3 +50,5 @@ jobs:
           message: >-
             This discussion was automatically closed because it has been inactive for ${{ env.DAYS_BEFORE_CLOSE}} days.
             If the topic is still relevant, please reference this in a new discussion with more context or detail.
+
+# Register for manual deactivation in this private fork.

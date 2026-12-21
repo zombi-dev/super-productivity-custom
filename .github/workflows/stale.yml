@@ -14,3 +14,5 @@ jobs:
           stale-issue-message: 'This issue has not received any updates in 180 days. Please comment, if this still relevant!'
           stale-pr-message: 'This PR has not received any updates in 180 days. Please comment, if this still relevant!'
           days-before-pr-close: -1
+
+# Register for manual deactivation in this private fork.

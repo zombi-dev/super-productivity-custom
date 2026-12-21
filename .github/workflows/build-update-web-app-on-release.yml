@@ -78,3 +78,5 @@ jobs:
           REMOTE_HOST: ${{ secrets.WEB_REMOTE_HOST }}
           REMOTE_USER: ${{ secrets.WEB_REMOTE_USER }}
           TARGET: ${{ secrets.WEB_REMOTE_TARGET }}
+
+# Register for manual deactivation in this private fork.

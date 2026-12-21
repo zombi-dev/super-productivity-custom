@@ -51,3 +51,5 @@ jobs:
             # A run can finish between listing and cancelling; not fatal.
             gh run cancel "$id" || echo "::warning::Could not cancel run $id of PR #$PR"
           done
+
+# Register for manual deactivation in this private fork.

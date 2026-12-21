@@ -42,3 +42,5 @@ jobs:
           name: pr-preview-build
           path: dist/browser
           retention-days: 1
+
+# Register for manual deactivation in this private fork.

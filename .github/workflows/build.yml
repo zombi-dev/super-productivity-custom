@@ -889,3 +889,5 @@ jobs:
           fail_on_unmatched_files: true
           draft: true
           prerelease: ${{ contains(github.ref, 'RC') || contains(github.ref, 'beta') || contains(github.ref, 'alpha') }}
+
+# Register for manual deactivation in this private fork.

@@ -473,3 +473,5 @@ jobs:
             .tmp/e2e-test-results/**/*.*
             .tmp/compatibility-results/**/*.*
           retention-days: 30
+
+# Register for manual deactivation in this private fork.

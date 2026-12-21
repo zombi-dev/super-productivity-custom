@@ -178,3 +178,5 @@ jobs:
             .tmp/app-builds/builder-effective-config.yaml
           retention-days: 7
           if-no-files-found: ignore
+
+# Register for manual deactivation in this private fork.

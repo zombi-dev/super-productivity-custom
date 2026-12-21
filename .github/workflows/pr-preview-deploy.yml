@@ -158,3 +158,5 @@ jobs:
               gh api -X POST "repos/$REPO/issues/$ISSUE/comments" -f body="$BODY"
             fi
           done
+
+# Register for manual deactivation in this private fork.

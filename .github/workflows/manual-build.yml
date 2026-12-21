@@ -143,3 +143,5 @@ jobs:
         with:
           name: dmg
           path: .tmp/app-builds/*.dmg
+
+# Register for manual deactivation in this private fork.

@@ -193,3 +193,5 @@ jobs:
           else
             echo "Pre-release tag: Store submission left as a draft."
           fi
+
+# Register for manual deactivation in this private fork.

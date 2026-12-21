@@ -519,3 +519,5 @@ jobs:
             fi
             exit 1
           fi
+
+# Register for manual deactivation in this private fork.

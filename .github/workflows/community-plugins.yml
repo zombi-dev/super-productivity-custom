@@ -36,3 +36,5 @@ jobs:
 
       - name: Verify community plugins
         run: node tools/verify-community-plugins.js --download
+
+# Register for manual deactivation in this private fork.
