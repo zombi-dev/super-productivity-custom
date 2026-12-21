@@ -1,143 +1,218 @@
-# Super Productivity Custom 20.4.0
+---
+title: Use Super Productivity Custom
+type: how-to
+domain: super-productivity
+---
 
-This private build starts at [upstream d91d0882a8](https://github.com/super-productivity/super-productivity/commit/d91d0882a830496ae96c30cb91f41770510e3eea). It includes the changes listed below, parallel tracking and a built-in desktop MCP server. [Download the private builds](https://github.com/zombi-dev/super-productivity-custom/releases/latest).
+# Use Super Productivity Custom
+
+Keep using **Today**, your projects and the usual Play button. When two tasks overlap, you can now time both. You can also connect a desktop assistant, drag tasks between days and see a year of habit history.
+
+[Download the custom edition](https://github.com/zombi-dev/super-productivity-custom/releases/latest) for Linux, Windows, Android or the web. If you already use Super Productivity, [back up your data before switching](#switch-editions-and-keep-your-data).
+
+| I want to…                                                | Start here                                                                |
+| --------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Time a call while a build runs                            | [Track several tasks](#track-several-tasks)                               |
+| Ask an assistant to organize tasks or log time            | [Connect an assistant](#connect-an-assistant)                             |
+| Turn a task into a subtask or clear several tasks at once | [Organize a task list](#organize-a-task-list)                             |
+| Move a block or edit a deadline                           | [Plan the week](#plan-the-week)                                           |
+| Use the keyboard, focus timer or phone reminders          | [Set shortcuts and reminders](#set-shortcuts-and-reminders)               |
+| See which days I met a goal                               | [Review habits and activity](#review-habits-and-activity)                 |
+| Attach an email or open a link inside a note              | [Keep files and links with a task](#keep-files-and-links-with-a-task)     |
+| Find a plugin or bring in issues and events               | [Connect other apps](#connect-other-apps)                                 |
+| Continue on another device                                | [Switch editions and keep your data](#switch-editions-and-keep-your-data) |
+
+If a section is missing, open **Settings → General → App Features**. You can turn on **Time tracking**, **Schedule**, **Focus mode** and **Habits** individually.
 
 ## Track several tasks
 
-1. Start an open task with the ordinary play button.
-2. On another task, hold Ctrl or ⌘ and click play. On a touchscreen, use the task menu and select **Track alongside current task**.
-3. Use the **+N** control in the header to see the group. Pause an individual timer on its row or pause the whole group from the header.
+Suppose you start a build, then take a call while it runs. You want the build timer to keep going during the call.
 
-Each running task earns the full duration. Two simultaneous tasks running for 20 minutes add 20 minutes to each task and 40 minutes to the sum. Only open tasks without subtasks can run. Pausing the primary row promotes another running task when one is available. Global stop clears all the timers.
+1. Click **Play** on _Run build_. The button says **Start tracking time** when you hover over it. This is your primary task.
+2. Hold **Ctrl** (or **⌘**) and click **Play** on _Take call_. On a touchscreen, open the second task’s menu and choose **Track alongside current task**.
+3. Look for **+1** in the header. It counts the extra timers. Open **+1** (**Manage running timers**) to see both tasks.
+4. When the call ends, pause _Take call_ on its row or select its name in the timer menu. _Run build_ keeps running.
 
-Focus sessions, the tray and cross-device presence follow the primary task. Other active timers belong to this app session. Restarting the app or using another device does not resume the group. Recorded time uses the ordinary per-task time records and sync operations.
+**Each timer gets the whole interval.** If the build takes 30 minutes and the call overlaps the last 10, the app records 30 minutes for the build and 10 for the call. The total is 40 task minutes over 30 minutes of clock time. Check for overlap before using that sum for billing.
 
-## Desktop assistant access
+| To do this                      | Use this control                                                                                                         |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Switch your primary task        | Click **Play** normally on another task. Hold **Ctrl** or **⌘** to keep the first task running too.                      |
+| Pause just the primary task     | Pause its **row** or pick its name in the **+** menu. The first remaining timer takes its place.                         |
+| Stop the group                  | Open the **+** menu and choose **Pause all timers**, or use the global pause control.                                    |
+| Track work inside a parent task | Start one of its open subtasks. A task with children, a completed task or one marked **Won't do** cannot join the group. |
 
-On Linux or Windows, open **Settings → Misc → Assistant access**. Enable the permissions needed and generate an access key. The desktop app must be running. Full workspace access can read notes and change or delete records. Grant it only to trusted clients. It does not offer arbitrary application routes, shell commands, plugin execution or access to sync credentials.
+Focus sessions, the desktop tray and the task shown to other devices follow the primary task. After an idle pause, check the list and restart the extra timers you still need. Idle detection can deduct only the overlapping time from each extra timer.
 
-The app accepts authenticated MCP requests at `http://127.0.0.1:3876/mcp`. Use the generated settings for an HTTP client. For a stdio client, run `node tools/mcpb/server/index.js` with the key in the `SP_ACCESS_KEY` environment variable. Keep the key outside the repository. Switching off access or rotating the key revokes the old connection. Replace the key in the client's private storage after rotation.
+**What survives a restart?** The time already recorded on each task syncs like ordinary tracked time. The group of running timers belongs to this session on this device. Recreate it after restarting or switching devices.
 
-With all permissions enabled, the server advertises 52 tools. Use `tools/list` to see the schemas for the current permissions. Time durations are in milliseconds. For lists, follow `nextOffset` until it is null. Each edit in `bulk_update_tasks` commits separately. Check the returned progress before retrying a partial update.
+## Connect an assistant
 
-### Status and navigation
+The Linux and Windows apps include a local server that speaks the Model Context Protocol (MCP). It lets a compatible assistant use Super Productivity while the desktop app is running. You can use all the other features without connecting one.
 
-`get_status`, `list_tasks`, `get_task`, `get_current_task`, `list_projects`, `list_tags`, `get_workspace_status`, `get_focus`
+1. Open **Settings → General → Misc Settings** on the computer running the assistant.
+2. Turn on **Enable assistant access (MCP, desktop only)**. Look for **Running at** followed by the local address.
+3. Under **Permissions**, select only **Read tasks** for a read-only connection. Leave **Full workspace access** off.
+4. Choose **Generate access key**. Save the key privately while it is visible. The app shows it once.
+5. Under **Connect an assistant**, use the generated command for Claude Code or copy the HTTP configuration into your client’s MCP settings. Treat any setup text containing the key like a password.
+6. Ask _“Which open tasks are in Today? List their titles without changing anything.”_ Compare the reply with **Today** in the app.
 
-### Tasks
+### Choose what the assistant can do
 
-`create_task`, `search_tasks`, `get_task_details`, `create_task_detailed`, `update_task`, `bulk_update_tasks`, `complete_task`, `reopen_task`, `archive_task`, `restore_task`, `delete_task`
+| Permission                                                   | A request to try                                                                                  |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| **Read tasks**                                               | “List my open tasks in the Website project and group them by tag.”                                |
+| **Also read task notes** with **Read tasks**                 | “Summarize the notes on Prepare demo.”                                                            |
+| **Add new tasks to the Inbox**                               | “Add Prepare demo with two subtasks, Check the slides and Test the microphone.”                   |
+| **Start, switch and stop time tracking** with **Read tasks** | “Start tracking Test the microphone. Tell me which task is running.”                              |
+| **Full workspace access**                                    | “Show my running timers. Start Run build alongside my call, then stop only Run build when I ask.” |
 
-### Timers and history
+Inbox capture accepts dates, deadlines, estimates and up to 20 direct subtasks. Choose either a repeat schedule or subtasks when capturing a new task. You can’t combine both in a single request. Ask explicitly for a date or tag. Typing short syntax into a captured title leaves it as text.
 
-`set_current_task`, `stop_tracking`, `get_worklog`, `log_time`, `set_daily_time`, `list_running_timers`, `start_parallel_timer`, `stop_timer`
+### Use full access deliberately
 
-### Projects and tags
+**Full workspace access works independently of the narrower switches.** It can read private notes and delete records even when the separate read switches are off. Changes can sync to other devices. A local connection still lets the assistant send what it reads to its model provider.
 
-`list_project_details`, `create_project`, `update_project`, `delete_project`, `get_tag`, `create_tag`, `update_tag`, `delete_tag`
+Once you trust the client, try a request with a clear limit.
 
-### Notes
+- **Tasks and archives** — “Find archived demo tasks. Show me which ones you would restore and wait for my approval.” You can also create, edit, complete, reopen, archive or delete tasks and change several at once.
+- **Time and focus** — “Show today’s worklog and tell me whether I’m on a focus break.” To correct a time entry, distinguish _add 10 minutes_ from _set today’s total to 10 minutes_. Setting a total replaces the old value.
+- **Projects and tags** — “Make a Launch project and a blue Review tag. Show me the proposed task moves first.”
+- **Notes and routines** — “Write a project note with the release checklist. Show my repeat rules and habits, then record one glass of water for today.”
 
-`list_notes`, `get_note`, `create_note`, `update_note`, `delete_note`
+If an edit stops halfway through, check the app before asking again. Some changes may already have been saved. If a tool is missing, check its permission and reconnect the client. If the setup text contains a placeholder, substitute your saved key in the client’s private settings. All permissions together expose [52 tools](CUSTOM-REFERENCE.md#desktop-assistant-access).
 
-### Recurring tasks
+To disconnect, turn off assistant access. Use **Replace access key** if you lose a key or want to revoke it, then reconnect only trusted clients. The app keeps these settings separate from your synced data. If you turn access back on later, check the permissions before reconnecting.
 
-`list_repeat_rules`, `get_repeat_rule`, `create_repeat_rule`, `update_repeat_rule`, `delete_repeat_rule`
+## Organize a task list
 
-### Habits
+### Give a task its first subtask
 
-`list_habits`, `get_habit`, `create_habit`, `update_habit`, `delete_habit`, `set_habit_value`, `increment_habit`
+In a project list, drag _Check the slides_ over _Prepare demo_. When a strip with **+** appears below _Prepare demo_, drop the task on that strip. Expand the parent to check that _Check the slides_ is indented beneath it.
 
-## Install and keep your data
+Use an ordinary task without children, a repeat rule or a linked issue. Try the project list if you usually work in a saved view, **Overdue** or **Later Today**. Check the schedule afterward, since converting a scheduled task can clear its time.
 
-- **Linux x64** — Extract the archive into its own directory. Run `./superproductivity`. Keep the Wayland helper with the executable. A distribution using system Electron can also place the helper next to `app.asar`.
-- **Windows x64** — Extract the full ZIP before launching `Super Productivity.exe`. This portable executable is unsigned. Check the SHA-256 digest against the private release.
-- **Android** — Install the signed APK. Its application ID ends in `.custom` so it can coexist with the original. It starts with separate local storage. Use the same signing key for upgrades.
-- **Web** — Extract the web ZIP and serve that directory from localhost or an HTTPS origin. Each browser origin has its own profile. Opening the HTML directly from disk will not provide a working service worker.
+### Clear work you decided against
 
-Desktop editions reuse the standard profile when launched under the same account and profile location. Quit the other edition before switching. Retain a full profile copy with the app closed and a recent JSON backup. A sandboxed package can use a different profile directory.
+Hold **Ctrl** and click the rows you want to select, or focus each one and press **X**. Click the row itself, away from **Play**. Choose **Actions → Won't do** on the selection bar. This marks the open tasks you chose and leaves completed tasks alone. The tasks remain in your history.
 
-On a fresh phone or browser, connect to the existing sync account and download the existing data. Avoid overwriting the remote workspace from an empty device. The release includes no credentials or personal data. Switching back on desktop normally only requires quitting this build and reopening the original with the same profile.
+To reverse that decision for one task, use the [optional Won't do shortcut](#set-shortcuts-and-reminders) on its row.
 
-## Build from source
+### Filter by folder and change priority
 
-Use Node 22, npm and the prerequisites in [the upstream contributor guide](CONTRIBUTING.md). Install dependencies with `npm ci`. A Linux desktop build also needs Rust for the Wayland helper.
+Press **C** to open the filter, group and sort menu.
 
-- Run `npm run buildFrontend:prodWeb` for the static client in `dist/browser`.
-- For the APK, set up the Android SDK and JDK 21. After the web build, run `npm run sync:android`, then `cd android && ./gradlew assembleFdroidRelease`. Supply `RELEASE_KEYSTORE_PATH`, `RELEASE_KEYSTORE_ALIAS`, `RELEASE_KEYSTORE_PASSWORD` and `RELEASE_KEY_PASSWORD` from private storage.
-- Run `npm run buildFrontend:prod:es6` and `npm run electron:build` for the desktop renderer and main process. Run `npx electron-builder --linux dir --win dir --x64 --publish never` for unpacked distributions. The desktop renderer has its own base URL so reloading a deep link works.
-- Run `npm run quiet -- typecheck`, `npm run quiet -- test:electron` and `npm run quiet -- packages:test`. The packaged MCP test in `e2e/electron/assistant-access-smoke.cjs` requires an isolated test profile and a free loopback port 3876. The two-client sync test is in `e2e/tests/sync/supersync-parallel-timers.spec.ts` and uses a disposable SuperSync server.
+- Choose **Filter By → Folder** and pick a project folder. A folder such as _Clients_ includes projects inside its subfolders. The option appears once you have a project folder. Choose **No Filter** to see everything again.
+- Choose **Group By → Priority**. Drag a task into a different priority group to change its priority, or into **No priority** to clear it. When adding a card in a priority view, the priority you set in the add bar carries over.
 
-## Included upstream contributions
+### Move a recurring task to a different project
 
-The 69 links below point to the original contributions. Each has an attributed commit in this repository. Some needed adjustments to work together. Inclusion here does not imply acceptance by the upstream project.
+Open the repeating task’s menu and choose **Move to project** or **Add to a project**. You can also edit the repeat rule and change **Project** directly, even between occurrences when there’s no open task. Check the destination before confirming. The move can include existing and archived occurrences as well as future copies.
 
-- [#12659](https://github.com/super-productivity/super-productivity/pull/12659) feat(plugins): expose read-only menuTree in PluginAPI.getAppState()
-- [#12656](https://github.com/super-productivity/super-productivity/pull/12656) feat(tasks): mark selected tasks as won't do in the bulk menu
-- [#12651](https://github.com/super-productivity/super-productivity/pull/12651) fix(tasks): skip done animation delay when animations are disabled
-- [#12646](https://github.com/super-productivity/super-productivity/pull/12646) feat(plugins): expose wontDoOn on the plugin Task type
-- [#12632](https://github.com/super-productivity/super-productivity/pull/12632) feat(assistant-access): create subtasks with a captured task
-- [#12615](https://github.com/super-productivity/super-productivity/pull/12615) fix(calendar): skip auto time blocking for tasks from any calendar provider (#12524)
-- [#12614](https://github.com/super-productivity/super-productivity/pull/12614) fix(issue): explicitly set dueDay to undefined for backlog imports
-- [#12605](https://github.com/super-productivity/super-productivity/pull/12605) fix(tasks): show completed checkboxes when animations are disabled
-- [#12603](https://github.com/super-productivity/super-productivity/pull/12603) feat(task-repeat-cfg): allow moving a recurring task's project without a live instance (#12181)
-- [#12599](https://github.com/super-productivity/super-productivity/pull/12599) fix(plugins): create brain dump tasks in the order written #12582
-- [#12594](https://github.com/super-productivity/super-productivity/pull/12594) test(caldav): cover recurring VTODO exports from Thunderbird and todoman
-- [#12590](https://github.com/super-productivity/super-productivity/pull/12590) feat(nav): name the sidebar rows in a tooltip while it is collapsed
-- [#12584](https://github.com/super-productivity/super-productivity/pull/12584) feat(habits): add read-only habit history heatmap
-- [#12579](https://github.com/super-productivity/super-productivity/pull/12579) feat(local-rest-api): get a tag by id and set its color
-- [#12575](https://github.com/super-productivity/super-productivity/pull/12575) fix(a11y): label icon-only buttons in issue panel and notes
-- [#12574](https://github.com/super-productivity/super-productivity/pull/12574) feat(android): offer snooze presets from reminder notifications
-- [#12565](https://github.com/super-productivity/super-productivity/pull/12565) fix(schedule): snap touch taps to the same quarter hours in every day column
-- [#12564](https://github.com/super-productivity/super-productivity/pull/12564) fix(schedule): let clicks in the work-start and work-end rows reach the day column
-- [#12563](https://github.com/super-productivity/super-productivity/pull/12563) fix(icon-input): open suggestions on click or typing
-- [#12562](https://github.com/super-productivity/super-productivity/pull/12562) fix(focus-mode): prevent task tracking resume after Flowtime break skip
-- [#12561](https://github.com/super-productivity/super-productivity/pull/12561) fix(ms-todo-import): read lists from the delta round so none are missed
-- [#12556](https://github.com/super-productivity/super-productivity/pull/12556) fix(schedule): make the 23:55 slot clickable
-- [#12553](https://github.com/super-productivity/super-productivity/pull/12553) fix(schedule): keep the dropped length when resizing an overrun task
-- [#12552](https://github.com/super-productivity/super-productivity/pull/12552) fix(mentions): insert the highlighted suggestion after the search narrows
-- [#12551](https://github.com/super-productivity/super-productivity/pull/12551) fix(schedule): keep a Shift-dropped block's day when released on a timed block
-- [#12541](https://github.com/super-productivity/super-productivity/pull/12541) fix(mcp): accept legacy requests carrying Mcp-Method header
-- [#12538](https://github.com/super-productivity/super-productivity/pull/12538) feat(plugin): add estimate support for gitlab
-- [#12535](https://github.com/super-productivity/super-productivity/pull/12535) feat(schedule): support dragging tasks between month days #5926
-- [#12534](https://github.com/super-productivity/super-productivity/pull/12534) feat(tasks): add won't-do shortcut
-- [#12527](https://github.com/super-productivity/super-productivity/pull/12527) fix(planner): restore focus to planner-task card when closing details panel
-- [#12522](https://github.com/super-productivity/super-productivity/pull/12522) feat(tracking-presence): add Continue here to the remote tracking pill
-- [#12521](https://github.com/super-productivity/super-productivity/pull/12521) feat(planner): add context menu to deadline cards
-- [#12518](https://github.com/super-productivity/super-productivity/pull/12518) fix(calendar): sync time blocks for tasks created with times
-- [#12516](https://github.com/super-productivity/super-productivity/pull/12516) feat(task-view-customizer): filter tasks by project folder
-- [#12508](https://github.com/super-productivity/super-productivity/pull/12508) fix(github): import up to 1,000 issues instead of the first 50
-- [#12507](https://github.com/super-productivity/super-productivity/pull/12507) feat(simple-counter): add completion sound and notifications for timed habits
-- [#12504](https://github.com/super-productivity/super-productivity/pull/12504) feat(plugins): make plugin management page searchable
-- [#12497](https://github.com/super-productivity/super-productivity/pull/12497) feat(plugins): install several plugin ZIP files at once
-- [#12493](https://github.com/super-productivity/super-productivity/pull/12493) fix(ui): make success snacks follow the theme success color #8684
-- [#12479](https://github.com/super-productivity/super-productivity/pull/12479) feat(tasks): allow dragging a task to add the first subtask (Fixes #8442)
-- [#12477](https://github.com/super-productivity/super-productivity/pull/12477) feat(planner): edit a focused card title with the Edit title shortcut
-- [#12469](https://github.com/super-productivity/super-productivity/pull/12469) fix(search): keep marks that belong to the letter when matching
-- [#12461](https://github.com/super-productivity/super-productivity/pull/12461) fix(shortcuts): keep W on a view and focus its first task
-- [#12454](https://github.com/super-productivity/super-productivity/pull/12454) fix(tasks): make the hidden done subtasks placeholder one line tall
-- [#12435](https://github.com/super-productivity/super-productivity/pull/12435) fix(tasks): keep the time readout visible while hovering a row
-- [#12425](https://github.com/super-productivity/super-productivity/pull/12425) feat(schedule): suggest tags and projects when naming a task on the schedule
-- [#12424](https://github.com/super-productivity/super-productivity/pull/12424) fix(schedule): keep a dragged block where it was grabbed
-- [#12418](https://github.com/super-productivity/super-productivity/pull/12418) feat(focus-mode): open overlay when session starts
-- [#12414](https://github.com/super-productivity/super-productivity/pull/12414) fix(metric): exclude uncompleted zero-time tasks from activity heatmap
-- [#12406](https://github.com/super-productivity/super-productivity/pull/12406) fix(caldav): add the trailing slash to the server URL
-- [#12402](https://github.com/super-productivity/super-productivity/pull/12402) fix(ical): keep one task when one occurrence of a recurring event is edited #12384
-- [#12401](https://github.com/super-productivity/super-productivity/pull/12401) fix(tasks): use the logical day for the approaching-deadline badge
-- [#12400](https://github.com/super-productivity/super-productivity/pull/12400) fix(reminders): keep the group buttons after handling one early reminder
-- [#12396](https://github.com/super-productivity/super-productivity/pull/12396) feat(notes): add tooltip for opening links while editing
-- [#12391](https://github.com/super-productivity/super-productivity/pull/12391) fix(android): keep Pomodoro overtime when the native countdown ends
-- [#12370](https://github.com/super-productivity/super-productivity/pull/12370) fix(tasks): focus confirmation when creating short-syntax tags
-- [#12364](https://github.com/super-productivity/super-productivity/pull/12364) perf(tasks): precompute date sort keys once per pass
-- [#12360](https://github.com/super-productivity/super-productivity/pull/12360) fix(tasks): align icons in subtask time totals
-- [#12358](https://github.com/super-productivity/super-productivity/pull/12358) fix(planner): keep completed cards readable
-- [#12356](https://github.com/super-productivity/super-productivity/pull/12356) fix(electron): preserve a resized window when activating the app
-- [#12341](https://github.com/super-productivity/super-productivity/pull/12341) feat(shortcuts): add an optional shortcut for the schedule panel
-- [#12321](https://github.com/super-productivity/super-productivity/pull/12321) fix(tasks): keep schedule dates clear of their icons
-- [#12311](https://github.com/super-productivity/super-productivity/pull/12311) fix(tasks): set the priority of a task dropped into a priority group
-- [#12304](https://github.com/super-productivity/super-productivity/pull/12304) fix(boards): preserve add-bar priority in priority views
-- [#12261](https://github.com/super-productivity/super-productivity/pull/12261) fix(markdown): keep =WxH sizing on the image's own line
-- [#12258](https://github.com/super-productivity/super-productivity/pull/12258) fix(short-syntax): keep relative dates in local time across DST
-- [#12253](https://github.com/super-productivity/super-productivity/pull/12253) fix(tasks): keep the timer running when done tasks are archived
-- [#12213](https://github.com/super-productivity/super-productivity/pull/12213) feat(tasks): attach the dropped .eml file to the created task
-- [#12197](https://github.com/super-productivity/super-productivity/pull/12197) feat(attachments): add file picker for local file attachments
+## Plan the week
+
+### Schedule a task without leaving the calendar
+
+1. Open **Schedule** and pick a time in the week grid. Touch input snaps to the same quarter hours across day columns. With a mouse you can also select the workday boundary rows and the last slot at 23:55.
+2. Start typing a task title. Type **#** followed by part of a tag, or **+** followed by part of a project name. Pick the highlighted suggestion. For example, enter `Check slides #demo +Launch` using your own tag and project.
+3. Drag the block from anywhere inside it. The spot you grabbed stays under the pointer. Resize the block to set its length, even if the timer ran over. Holding **Shift** while dropping over a timed block keeps the chosen day.
+
+If suggestions are missing, check **Settings → Tasks → Short Syntax**. Relative dates such as _tomorrow_ use local time across daylight saving changes.
+
+### Move a task to another day
+
+With a mouse, open **Schedule → Month** and drag an open task onto another day. A task set for Tuesday at 14:00 with a 15-minute reminder moves to Thursday at 14:00 with a 13:45 reminder.
+
+If the card stays put, check the destination and the type of task. Pick a future time that exists on that day. Month dragging is for ordinary top-level tasks. For a subtask, recurring task, linked issue or touch device, open the task to adjust its schedule.
+
+### Work from Planner
+
+Right-click a **deadline card** to open its task menu. On a regular Planner card, use your assigned **Edit title** shortcut. Close the details panel to return keyboard focus to the card. Completed cards stay readable.
+
+If your day starts after midnight, the approaching-deadline badge now follows that day boundary. For example, a 01:00 deadline falls on the previous workday when you start the next day at 04:00.
+
+## Set shortcuts and reminders
+
+Open **Settings → General → Keyboard Shortcuts**. These actions start without a key assigned. Choose a free combination for each one you want.
+
+| Action                          | Where to use it                                                                                             |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| **Show/hide schedule panel**    | Open today’s schedule beside your current list. The separate **Go to Schedule** action opens the full page. |
+| **Toggle task won't do status** | Focus a task to mark it **Won't do** or reverse that status.                                                |
+| **Edit title**                  | With a Planner card focused, start editing its name.                                                        |
+
+On a saved view, the default **W** shortcut focuses its first task and keeps the view open. If you’ve collapsed the sidebar, hover over an icon to see its name.
+
+### Start a focus session
+
+Open **Settings → Productivity → Focus Mode → Advanced Config**. Turn on **Open focus mode overlay when starting focus sessions**. Start a session to open the overlay automatically. Leave it off if you prefer the compact indicator.
+
+When you skip a Flowtime break, check the timer before you resume work. Skipping that break leaves tracking paused. On Android, time past the end of a Pomodoro stays visible as overtime.
+
+### Snooze a reminder on Android
+
+Expand the notification. Choose **Snooze 10m** for a short delay, or **Snooze…** for **1 hour**, **3 hours** or **Tomorrow at 9:00 AM** in local time. In the app, handling one early reminder leaves the group actions available for the rest.
+
+## Review habits and activity
+
+Open **Habits → History**. Hover over a square or tap it to see what you recorded that day and whether you reached the goal. You can scroll sideways on a phone. To correct a value, switch to **Weekly** and find that day. The [habit history guide](docs/public/how-to/review-your-habit-history.md) explains the colors, outlines and missed-goal dots.
+
+For a timed habit, choose a **Task completed sound** under **Settings → Tasks → Sound**. The countdown uses it when it finishes. On desktop and web, allow notifications if you want an alert while another window has focus.
+
+To review work across projects, check the **Activity Heatmap**. A task counts when it is complete or has time recorded for that day. An untouched open task with zero time no longer makes a day look active.
+
+## Keep files and links with a task
+
+- **Attach a local file on desktop.** Focus the task and press **L**, or open **Links & Files**. Choose **File (opens in default system app)**, click the folder icon labeled **Browse**, select the file and save. The app stores a path. Moving the file can break the link, and syncing the task does not upload the file.
+- **Turn an email into a task.** Drop an `.eml` file into the desktop app to create a task with notes and a link to the original email. Keep the original file where it is. A browser can read the dropped content without having a reusable local path.
+- **Follow a link while editing a note.** Hover over the link for the shortcut, then **Ctrl+click** or **⌘+click** to open it. For a Markdown image with a set size, keep the dimensions on the same line as the image, as in `![Plan](plan.png =320x180)`.
+
+## Connect other apps
+
+Go to **Settings → Plugins** and use **Search plugins...** to narrow the list by name or description. Clear the search to see everything. To install several local plugins, choose **Install from file** and select the ZIP files together. Review each prompt. If one fails, check the filename in the error. Retry only the plugins that failed to install.
+
+| When you use…                           | Try this                                                                                                                                                                                                                                    |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Brain Dump                              | Enter one task per line. Create them together to keep the order you wrote.                                                                                                                                                                  |
+| GitHub                                  | Use the issue import feature for large lists. It can fetch up to 1,000 matches. The interactive search shows only the first page. Narrow the filter if you need older issues.                                                               |
+| GitLab                                  | Import an issue with an estimate. To keep later edits in sync, select a direction for the estimate field in the connection settings. The default is **Off**.                                                                                |
+| Microsoft To Do                         | Use **Settings → Sync & Backup → Import/Export → Import from Microsoft To Do**. Review the list selection, including lists that older imports missed. This copies tasks once.                                                               |
+| CalDAV and iCal                         | Paste a CalDAV server URL with or without the final slash. When you edit one date in a recurring iCal event, check that occurrence in the app. It should stay a single task.                                                                |
+| A calendar with automatic time blocking | With the option enabled, give a new task or subtask a start time as you create it. Check the connected calendar for the block. A task imported from a calendar event already has a place on the calendar, so the app skips the extra block. |
+
+When importing issues into a backlog, look there first. They stay off **Today** until you plan them. In the issue panel and notes, icon buttons have descriptive labels for screen readers. Plugins can also read the sidebar structure and tell when a task was marked **Won't do**.
+
+## Switch editions and keep your data
+
+### Before changing installations
+
+1. In your current app, open **Settings → Sync & Backup → Import/Export** and choose **Export Data**. Keep the full JSON backup somewhere safe. The anonymized export is for troubleshooting.
+2. Let sync finish. Quit the desktop app completely, including its tray icon, before starting the other edition. Keep a copy of the closed profile if you are switching desktop packages.
+3. Open the new edition. Check a familiar project, a recent note and a task’s recorded time. If you see an empty workspace, check the profile and the sync account before making changes.
+
+**Import from File replaces the current data and settings.** Use it to restore a backup deliberately. If the workspace already exists on your sync provider, connect to that provider and choose to download the existing data when prompted. Avoid uploading an empty workspace over a populated one.
+
+| Edition                  | What to expect                                                                                                                                                               |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Linux or Windows desktop | The custom and original apps can share the existing profile under the same account and profile path. Sandboxed packages may use a different path. Run one edition at a time. |
+| Android                  | The custom APK installs alongside the original app with its own storage. Set up sync in the custom app before relying on it.                                                 |
+| Web                      | Each browser profile and site address has its own storage. The desktop app runs on its own, so you can leave the web version closed.                                         |
+
+### Continue on another device
+
+With SuperSync, look for the other device’s tracking indicator in the header while this device is idle. Select its **Continue here** play button to start the primary task locally. If the button is missing, let the task sync to this device first. Check the old device before leaving it offline, especially if you were tracking more than one task.
+
+You can view recorded time in the original app. To start a group of timers or use the extended assistant controls again, open the custom edition. Enable assistant access separately on each desktop you want to use.
+
+## Recognize the smaller changes
+
+- Hover over a task and its time stays visible. Scheduled dates, subtask totals and the Today sun have space beside their icons. The Today icon alignment fix is in the current source and the updated Linux installation. The first downloadable release predates that fix.
+- With animations off, a completed checkbox appears immediately. Hidden completed subtasks take one line. Archiving finished tasks leaves an unrelated running timer alone.
+- Click an icon field or start typing to see suggestions. When you create a new tag from a title, the confirmation gets keyboard focus. Search handles letters with combining marks more consistently.
+- Success messages use the color set by your theme. Bringing the desktop window back keeps the size you chose.
+
+## Related
+
+- [Private downloads and checksums](https://github.com/zombi-dev/super-productivity-custom/releases/latest)
+- [Builds, assistant tools and the complete list of included changes](CUSTOM-REFERENCE.md)
+- [How daily upstream reviews work](CUSTOM-REFERENCE.md#daily-upstream-review)
