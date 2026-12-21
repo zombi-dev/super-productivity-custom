@@ -348,7 +348,8 @@
   },
   "overrides": {
     "app-builder-lib": {
-      "minimatch": "10.2.5"
+      "minimatch": "10.2.5",
+      "semver": "7.8.6"
     },
     "@electron/asar": {
       "minimatch": "3.1.5"
@@ -366,6 +367,10 @@
     "esbuild": "0.28.2",
     "karma": {
       "qs": "6.16.2"
+    },
+    "@angular-devkit/build-angular": {
+      "http-proxy-middleware": "4.2.2",
+      "terser": "5.51.3"
     }
   },
   "optionalDependencies": {
