@@ -44,6 +44,8 @@ describe('TaskComponent shortcut handling', () => {
   let fixture: import('@angular/core/testing').ComponentFixture<TaskComponent>;
   let component: TaskComponent;
   let taskServiceSpy: jasmine.SpyObj<TaskService>;
+  let parallel: jasmine.SpyObj<TaskService['parallel']>;
+  let parallelIds: WritableSignal<ReadonlySet<string>>;
   let taskSchedulingServiceSpy: jasmine.SpyObj<TaskSchedulingService>;
   let taskDuplicateServiceSpy: jasmine.SpyObj<TaskDuplicateService>;
   let addSubtaskInputServiceSpy: jasmine.SpyObj<AddSubtaskInputService>;
@@ -80,6 +82,12 @@ describe('TaskComponent shortcut handling', () => {
     activeWorkContext$ = new BehaviorSubject<{ isEnableBacklog: boolean }>({
       isEnableBacklog: true,
     });
+    parallelIds = signal<ReadonlySet<string>>(new Set());
+    parallel = jasmine.createSpyObj<TaskService['parallel']>(
+      'ParallelTimers',
+      ['start', 'stop'],
+      { ids: parallelIds },
+    );
     taskServiceSpy = jasmine.createSpyObj<TaskService>(
       'TaskService',
       [
@@ -102,6 +110,7 @@ describe('TaskComponent shortcut handling', () => {
         'markIssueUpdatesAsRead',
       ],
       {
+        parallel,
         currentTaskId: signal<string | null>(null),
         selectedTaskId: signal<string | null>(null),
         todayListSet: signal<Set<string>>(new Set<string>()),
@@ -268,6 +277,20 @@ describe('TaskComponent shortcut handling', () => {
     fixture.componentRef.setInput('task', createSubTask(''));
     fixture.componentRef.setInput('isInSubTaskList', true);
     fixture.componentRef.setInput('isBacklog', false);
+  });
+
+  it('starts a second timer with Ctrl and pauses just its row', () => {
+    const id = component.task().id;
+    component.startTask(new MouseEvent('click', { ctrlKey: true }));
+    expect(parallel.start).toHaveBeenCalledWith(id);
+    expect(taskServiceSpy.setCurrentId).not.toHaveBeenCalled();
+    expect(component.isCurrent()).toBeFalse();
+    parallelIds.set(new Set([id]));
+    expect(component.isCurrent()).toBeTrue();
+    parallel.stop.and.returnValue(true);
+    component.togglePlayPause();
+    expect(parallel.stop).toHaveBeenCalledWith(id);
+    expect(taskServiceSpy.pauseCurrent).not.toHaveBeenCalled();
   });
 
   describe('focused component lifetime', () => {
