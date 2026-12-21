@@ -24,8 +24,9 @@ const readRoot = (...p) => readFileSync(join(ROOT, ...p), 'utf8').replace(/\r\n/
 const RES = ['android', 'app', 'src', 'main', 'res'];
 
 const SCHEME = 'com.super-productivity.app';
-const PACKAGE = 'com.superproductivity.superproductivity';
-const TRAMPOLINE = `${PACKAGE}.AppShortcutActivity`;
+const NAMESPACE = 'com.superproductivity.superproductivity';
+const APPLICATION_ID = `${NAMESPACE}.custom`;
+const TRAMPOLINE = `${NAMESPACE}.AppShortcutActivity`;
 
 const SHORTCUTS = readRoot(...RES, 'xml', 'shortcuts.xml');
 const STRINGS = readRoot(...RES, 'values', 'strings.xml');
@@ -116,11 +117,12 @@ test('every shortcut launches through the trampoline, not the main activity', ()
   ITEMS.forEach((item) => {
     const intent = intentOf(item);
     assert.equal(attr(intent, 'targetClass'), TRAMPOLINE);
-    assert.equal(attr(intent, 'targetPackage'), PACKAGE);
+    assert.equal(attr(intent, 'targetPackage'), APPLICATION_ID);
   });
   // targetPackage must be the applicationId, and shortcuts.xml cannot use a
   // placeholder for it.
-  assert.match(BUILD_GRADLE, new RegExp(`applicationId "${PACKAGE}"`));
+  assert.equal(BUILD_GRADLE.match(/^\s*applicationId\s+"([^"]+)"/m)?.[1], APPLICATION_ID);
+  assert.equal(BUILD_GRADLE.match(/^\s*namespace\s+"([^"]+)"/m)?.[1], NAMESPACE);
 });
 
 test('the manifest wires the shortcuts up', () => {
