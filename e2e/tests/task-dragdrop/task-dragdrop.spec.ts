@@ -1,6 +1,7 @@
 import { Locator } from '@playwright/test';
 import { test, expect } from '../../fixtures/test.fixture';
 import { WorkViewPage } from '../../pages/work-view.page';
+import { indent, rowOf } from '../../utils/nested-subtask-sync';
 import { startTaskDrag } from '../../utils/task-multi-drag';
 import { seedInboxTasks } from '../../utils/view-helpers';
 
@@ -97,6 +98,22 @@ test('nests a task and then reparents it using first-subtask targets', async ({
   await expect(
     row('Second parent').locator('.sub-tasks task').filter({ hasText: 'Dragged child' }),
   ).toHaveCount(1);
+
+  // The visible parent of a third-level task differs from its stored parent.
+  await workViewPage.addSubTask(row('Second parent'), 'Nested child');
+  await indent({ page }, 'Nested child');
+  const nested = rowOf({ page }, 'Nested child');
+  await startTaskDrag(page, nested.locator('done-toggle').first());
+  await dropOnParent('First parent');
+  const moved = row('First parent').locator('task-title', { hasText: 'Nested child' });
+  await expect(moved).toBeVisible();
+  await page.reload();
+  await workViewPage.waitForTaskList();
+  await expect(moved).toBeVisible();
+  await expect(nested.locator('xpath=ancestor::task')).toHaveCount(1);
+  await expect(
+    row('Second parent').locator('task-title', { hasText: 'Dragged child' }),
+  ).toBeVisible();
 });
 
 test('short downward and upward drags reorder a row by one slot', async ({
