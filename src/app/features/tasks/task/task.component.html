@@ -157,13 +157,11 @@
               [attr.data-scheduled-date-color]="scheduledDateColor()"
               mat-icon-button
             >
-              <span class="date-button-content">
-                <mat-icon>alarm</mat-icon>
-                <span
-                  class="time-badge"
-                  [innerHTML]="t.dueWithTime | shortPlannedAt"
-                ></span>
-              </span>
+              <mat-icon>alarm</mat-icon>
+              <div
+                class="time-badge"
+                [innerHTML]="t.dueWithTime | shortPlannedAt"
+              ></div>
             </button>
           } @else if (t.dueWithTime) {
             <button
@@ -182,17 +180,15 @@
               [attr.data-scheduled-date-color]="scheduledDateColor()"
               mat-icon-button
             >
-              <span class="date-button-content">
-                @if (isScheduledToday()) {
-                  <mat-icon>wb_sunny</mat-icon>
-                } @else {
-                  <mat-icon>schedule</mat-icon>
-                }
-                <span
-                  class="time-badge"
-                  [innerHTML]="t.dueWithTime | shortPlannedAt"
-                ></span>
-              </span>
+              @if (isScheduledToday()) {
+                <mat-icon>wb_sunny</mat-icon>
+              } @else {
+                <mat-icon>schedule</mat-icon>
+              }
+              <div
+                class="time-badge"
+                [innerHTML]="t.dueWithTime | shortPlannedAt"
+              ></div>
             </button>
           } @else if (isShowDueDayBtn()) {
             <button
@@ -211,18 +207,16 @@
               [attr.data-scheduled-date-color]="scheduledDateColor()"
               mat-icon-button
             >
-              <span class="date-button-content">
-                @if (isScheduledToday()) {
-                  <mat-icon>wb_sunny</mat-icon>
-                } @else {
-                  <mat-icon>today</mat-icon>
-                }
-                <span class="time-badge">
-                  {{
-                    t.dueDay | localDateStr: globalTrackingIntervalService.todayDateStr()
-                  }}
-                </span>
-              </span>
+              @if (isScheduledToday()) {
+                <mat-icon>wb_sunny</mat-icon>
+              } @else {
+                <mat-icon>today</mat-icon>
+              }
+              <div class="time-badge">
+                {{
+                  t.dueDay | localDateStr: globalTrackingIntervalService.todayDateStr()
+                }}
+              </div>
             </button>
           }
           @if (hasTimeConflict()) {
@@ -246,22 +240,20 @@
               "
               mat-icon-button
             >
-              <span class="date-button-content">
-                <mat-icon>flag</mat-icon>
-                @if (t.deadlineWithTime) {
-                  <span
-                    class="time-badge"
-                    [innerHTML]="t.deadlineWithTime | shortPlannedAt"
-                  ></span>
-                } @else if (t.deadlineDay) {
-                  <span class="time-badge">
-                    {{
-                      t.deadlineDay
-                        | localDateStr: globalTrackingIntervalService.todayDateStr()
-                    }}
-                  </span>
-                }
-              </span>
+              <mat-icon>flag</mat-icon>
+              @if (t.deadlineWithTime) {
+                <div
+                  class="time-badge"
+                  [innerHTML]="t.deadlineWithTime | shortPlannedAt"
+                ></div>
+              } @else if (t.deadlineDay) {
+                <div class="time-badge">
+                  {{
+                    t.deadlineDay
+                      | localDateStr: globalTrackingIntervalService.todayDateStr()
+                  }}
+                </div>
+              }
             </button>
           }
 
