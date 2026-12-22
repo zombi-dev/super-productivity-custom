@@ -25,6 +25,7 @@ import { GlobalConfigService } from '../../../features/config/global-config.serv
         [class.isActive]="isShowScheduleDayPanel()"
         (click)="layoutService.toggleScheduleDayPanel()"
         mat-icon-button
+        [attr.aria-label]="T.MH.SCHEDULE | translate"
         matTooltip="{{ T.MH.SCHEDULE | translate }} {{
           kb()?.toggleScheduleDayPanel ? '[' + kb()?.toggleScheduleDayPanel + ']' : ''
         }}"
@@ -39,6 +40,7 @@ import { GlobalConfigService } from '../../../features/config/global-config.serv
         [class.isActive]="isShowIssuePanel()"
         (click)="layoutService.toggleAddTaskPanel()"
         mat-icon-button
+        [attr.aria-label]="T.MH.TOGGLE_SHOW_ISSUE_PANEL | translate"
         matTooltip="{{ T.MH.TOGGLE_SHOW_ISSUE_PANEL | translate }} {{
           kb()?.toggleIssuePanel ? '[' + kb()?.toggleIssuePanel + ']' : ''
         }}"
@@ -53,6 +55,7 @@ import { GlobalConfigService } from '../../../features/config/global-config.serv
         [class.isActive]="isShowNotes()"
         (click)="layoutService.toggleNotes()"
         mat-icon-button
+        [attr.aria-label]="T.MH.TOGGLE_SHOW_NOTES | translate"
         matTooltip="{{ T.MH.TOGGLE_SHOW_NOTES | translate }} {{
           kb()?.openProjectNotes ? '[' + kb()?.openProjectNotes + ']' : ''
         }}"

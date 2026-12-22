@@ -29,7 +29,7 @@
   [cdkDropListEnterPredicate]="enterPredicate"
   [cdkDropListSortPredicate]="sortPredicate"
   [cdkDropListData]="dropModelDataForList()"
-  (cdkDropListDropped)="drop($event)"
+  (cdkDropListDropped)="onDropListDropped($event)"
   (cdkDropListExited)="dropListService.startMarkingDropTargets()"
   [class.dragging-middle-task]="isDraggingMiddleTask"
   [class.drag-parent]="isDragParent()"

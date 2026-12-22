@@ -16,7 +16,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgModel } from '@angular/forms';
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { MentionModule } from '../../../ui/mentions';
 import { MatButton, MatIconButton } from '@angular/material/button';
@@ -49,7 +49,15 @@ import {
 import { IS_ANDROID_WEB_VIEW_TOKEN } from '../../../util/is-android-web-view';
 import { IosKeyboardService } from '../../../core/theme/ios-keyboard.service';
 import { DateTimeFormatService } from '../../../core/date-time-format/date-time-format.service';
-import { BehaviorSubject, combineLatest, firstValueFrom, from, Observable } from 'rxjs';
+import {
+  BehaviorSubject,
+  combineLatest,
+  firstValueFrom,
+  from,
+  merge,
+  Observable,
+  Subject,
+} from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
 import { DialogConfirmComponent } from '../../../ui/dialog-confirm/dialog-confirm.component';
 import {
@@ -353,6 +361,7 @@ export class AddTaskBarComponent implements AfterViewInit, OnInit, OnDestroy {
 
   // View children
   inputEl = viewChild<ElementRef<HTMLTextAreaElement>>('inputEl');
+  private readonly _inputModel = viewChild('inputEl', { read: NgModel });
   noteEl = viewChild<ElementRef<HTMLTextAreaElement>>('noteEl');
   highlightEl = viewChild<ElementRef<HTMLElement>>('highlightEl');
   taskAutoCompleteEl = viewChild<MatAutocomplete>('taskAutoCompleteEl');
@@ -417,6 +426,10 @@ export class AddTaskBarComponent implements AfterViewInit, OnInit, OnDestroy {
   private _processingAutocompleteSelection = false;
   private _isAddingTask = false;
   private _defaultTagIds: string[] = [];
+
+  // `inputTxt$` waits for the next render. Enter can come before it, and the
+  // task would miss the last letters. So typed text goes to the parser at once.
+  private readonly _typedTxt$ = new Subject<string>();
 
   ngOnInit(): void {
     this._setProjectInitially();
@@ -523,7 +536,7 @@ export class AddTaskBarComponent implements AfterViewInit, OnInit, OnDestroy {
 
   private _setupTextParsing(): void {
     combineLatest([
-      this.stateService.inputTxt$.pipe(distinctUntilChanged()),
+      merge(this.stateService.inputTxt$, this._typedTxt$).pipe(distinctUntilChanged()),
       this._globalConfigService.shortSyntax$,
       this.tags$,
       this.projects$,
@@ -936,6 +949,7 @@ export class AddTaskBarComponent implements AfterViewInit, OnInit, OnDestroy {
       target.value = value;
     }
     this.stateService.updateInputTxt(value);
+    this._typedTxt$.next(value);
   }
 
   onPaste(event: ClipboardEvent): void {
@@ -1145,6 +1159,9 @@ export class AddTaskBarComponent implements AfterViewInit, OnInit, OnDestroy {
 
   private _resetAfterAdd(): void {
     this.stateService.resetAfterAdd();
+    // The binding empties the field with the next render. It is too late for the
+    // next letter, and does nothing if this text was never rendered.
+    this._inputModel()?.control.setValue('');
     if (this._defaultTagIds.length > 0) {
       this.stateService.updateTagIds(this._defaultTagIds);
     }
