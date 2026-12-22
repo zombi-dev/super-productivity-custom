@@ -62,11 +62,15 @@ const BLOCKER_LABELS: Record<keyof TagDeleteBlockers, string> = {
 const normalizeTagTitle = (title: string): string =>
   title.trim().replace(/^#+/, '').trim();
 
-/**
- * Local REST API routes under `/tags`. `GET /tags` is served by the core
- * handler before feature routes run, so this handles `GET /tags/:id` and the
- * writes.
- */
+const getQueryParam = (
+  query: Record<string, string | string[]>,
+  key: string,
+): string | undefined => {
+  const value = query[key];
+  return Array.isArray(value) ? value[0] : value;
+};
+
+/** Local REST API routes under `/tags`. */
 @Injectable()
 export class LocalRestApiTagRoutesService implements LocalRestApiFeatureRoutes {
   private readonly _tagService = inject(TagService);
@@ -80,6 +84,10 @@ export class LocalRestApiTagRoutesService implements LocalRestApiFeatureRoutes {
     const segments = request.path.split('/').filter(Boolean);
     if (segments[0] !== 'tags') {
       return undefined;
+    }
+
+    if (segments.length === 1 && method === 'GET') {
+      return this._handleList(requestId, request.query);
     }
 
     if (segments.length === 1 && method === 'POST') {
@@ -100,6 +108,22 @@ export class LocalRestApiTagRoutesService implements LocalRestApiFeatureRoutes {
     }
 
     return undefined;
+  }
+
+  private async _handleList(
+    requestId: string,
+    query: Record<string, string | string[]>,
+  ): Promise<LocalRestApiResponsePayload> {
+    const queryText = getQueryParam(query, 'query');
+
+    let tags = await firstValueFrom(this._tagService.tags$);
+
+    if (queryText) {
+      const lowerQuery = queryText.toLowerCase();
+      tags = tags.filter((t) => t.title.toLowerCase().includes(lowerQuery));
+    }
+
+    return createSuccessResponse(requestId, 200, tags);
   }
 
   private async _handleGet(
