@@ -143,7 +143,6 @@ describe('LocalRestApiTagRoutesService', () => {
   describe('unowned requests', () => {
     it('leaves other paths and methods to the rest of the handler', async () => {
       const unowned = [
-        request('GET', '/tags'),
         request('GET', '/tags/t1/extra'),
         request('PUT', '/tags/t1', { title: 'x' }),
         request('POST', '/tags/t1', { title: 'x' }),
@@ -158,6 +157,26 @@ describe('LocalRestApiTagRoutesService', () => {
           .withContext(`${req.method} ${req.path}`)
           .toBeUndefined();
       }
+      expectNoWrite();
+    });
+  });
+
+  describe('GET /tags', () => {
+    it('lists all tags including the built-in tags', async () => {
+      const response = await handle(request('GET', '/tags'));
+
+      expect(response.status).toBe(200);
+      expect(data<Tag[]>(response)).toEqual(tags$.value);
+      expectNoWrite();
+    });
+
+    it('filters by part of the title, ignoring case', async () => {
+      const response = await handle({
+        ...request('GET', '/tags'),
+        query: { query: 'aG T1' },
+      });
+
+      expect(data<Tag[]>(response)).toEqual([tags$.value[1]]);
       expectNoWrite();
     });
   });
