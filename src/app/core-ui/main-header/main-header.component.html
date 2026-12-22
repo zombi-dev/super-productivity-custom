@@ -116,6 +116,7 @@
           <button
             emlDrop
             (click)="layoutService.showAddTaskBar()"
+            [attr.aria-label]="T.MH.ADD_NEW_TASK | translate"
             matTooltip="{{ T.MH.ADD_NEW_TASK | translate }} {{
               kb.addNewTask ? '[' + kb.addNewTask + ']' : ''
             }}"

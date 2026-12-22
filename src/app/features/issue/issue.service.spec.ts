@@ -948,6 +948,9 @@ describe('IssueService', () => {
       const taskData = addCall.args[2] as Partial<Task>;
       expect('dueDay' in taskData).toBe(true);
       expect(taskData.dueDay).toBeUndefined();
+      // The key must be present: TaskService dates tasks that lack it while the
+      // Today view is open (#12588).
+      expect('dueDay' in taskData).toBe(true);
     });
 
     it('should preserve provider dueDay when isAddToBacklog=true', async () => {

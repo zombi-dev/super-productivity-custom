@@ -2,6 +2,7 @@ import { PLAINSPACE_PROJECT_ROWS } from '../../plainspace/plainspace-shared-task
 import { TaskMultiDragService } from '../task-multi-drag.service';
 import { TaskGroupDragPreviewComponent } from '../task-group-drag-preview/task-group-drag-preview.component';
 import {
+  ApplicationRef,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -74,6 +75,7 @@ import { performHapticFeedback } from '../../../util/haptic-feedback';
 import { DateService } from '../../../core/date/date.service';
 import { canDropTaskIntoSubTaskList } from '../util/can-convert-task-to-sub-task';
 import { TaskMultiSelectService } from '../task-multi-select.service';
+import { BodyClass } from '../../../app.constants';
 import { VIEW_TASK_LIST } from '../view-task-list.token';
 
 export type TaskListId = 'PARENT' | 'SUB';
@@ -149,6 +151,7 @@ export class TaskListComponent implements OnDestroy {
   private _scheduleExternalDragService = inject(ScheduleExternalDragService);
   private _dateService = inject(DateService);
   private _ngZone = inject(NgZone);
+  private readonly _appRef = inject(ApplicationRef);
   dropListService = inject(DropListService);
   private readonly _nestedTaskService = inject(NestedTaskService);
   private _layoutService = inject(LayoutService);
@@ -274,6 +277,10 @@ export class TaskListComponent implements OnDestroy {
   ngOnDestroy(): void {
     this._finishFirstSubtaskDrag();
     this._clearFirstSubtaskHit();
+    // A list that goes away mid-drag gets no drag end.
+    if (this.isDraggingMiddleTask) {
+      this._setDraggingMiddleTask(false);
+    }
     this._clearDragPointerTracking?.();
     this._scheduleExternalDragService.setActiveTask(null);
     this.dropListService.setActiveDragPointer(null);
@@ -296,7 +303,7 @@ export class TaskListComponent implements OnDestroy {
   }
 
   onDragStarted(task: TaskWithSubTasks, event: CdkDragStart): void {
-    this.isDraggingMiddleTask = !!task.parentId && this._hasNestedChildren(task.id);
+    this._setDraggingMiddleTask(!!task.parentId && this._hasNestedChildren(task.id));
     // On touch, drag starts after a long-press delay; confirm the pickup.
     if (isTouchActive()) {
       performHapticFeedback('longPress');
@@ -398,11 +405,16 @@ export class TaskListComponent implements OnDestroy {
         this._firstSubtaskSession = null;
       }
     });
-    this.isDraggingMiddleTask = false;
+    this._setDraggingMiddleTask(false);
     this.multiDrag.finish();
     this._clearDragPointerTracking?.();
     this._scheduleExternalDragService.setActiveTask(null);
     this.dropListService.setActiveDragPointer(null);
+  }
+
+  private _setDraggingMiddleTask(isDragging: boolean): void {
+    this.isDraggingMiddleTask = isDragging;
+    document.body.classList.toggle(BodyClass.isDraggingMiddleTask, isDragging);
   }
 
   private _startDragPointerTracking(): void {
@@ -667,6 +679,19 @@ export class TaskListComponent implements OnDestroy {
       }
     }
     return null;
+  }
+
+  /**
+   * CDK clears the rows' drag offsets right before it reports a drop, but the class
+   * that animates those offsets goes with the next render. If the browser updates
+   * styles in between (a slow device), a neighbor of the dropped row slides back
+   * into place from its old offset. So render in the same step: every move path
+   * dispatches before its first await, so don't wait for `drop()` to finish.
+   */
+  async onDropListDropped(ev: Parameters<TaskListComponent['drop']>[0]): Promise<void> {
+    const done = this.drop(ev);
+    this._appRef.tick();
+    await done;
   }
 
   async drop(

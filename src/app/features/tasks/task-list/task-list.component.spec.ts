@@ -18,7 +18,7 @@ import {
 } from '../../../core-ui/drop-list/drop-list.service';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { BehaviorSubject, of } from 'rxjs';
-import { signal } from '@angular/core';
+import { ApplicationRef, signal } from '@angular/core';
 import { SectionService } from '../../section/section.service';
 import { moveSubTask } from '../store/task.actions';
 import { moveTaskInTodayList } from '../../work-context/store/work-context-meta.actions';
@@ -27,6 +27,7 @@ import { TaskSharedActions } from '../../../root-store/meta/task-shared.actions'
 import { Task, TaskPriority, TaskWithSubTasks } from '../task.model';
 import { Section } from '../../section/section.model';
 import { NestedTaskService } from '../nested-task.service';
+import { BodyClass } from '../../../app.constants';
 
 describe('TaskListComponent', () => {
   let component: TaskListComponent;
@@ -858,6 +859,38 @@ describe('TaskListComponent', () => {
       );
       expect(dropListServiceMock.startMarkingDropTargets).not.toHaveBeenCalled();
     });
+
+    // Without it, the styles for such a drag would search the page in every drag.
+    describe('the class on the body', () => {
+      const isSet = (): boolean =>
+        document.body.classList.contains(BodyClass.isDraggingMiddleTask);
+      const startDragOf = (id: string): void =>
+        component.onDragStarted(
+          { id, parentId: 'R' } as TaskWithSubTasks,
+          createStartEvent() as never,
+        );
+
+      beforeEach(() => nest.childrenById.set({ M: [{ id: 'G' } as Task] }));
+
+      it('is there only while a subtask with nested children is dragged', () => {
+        startDragOf('X');
+        expect(isSet()).toBe(false);
+        component.onDragEnded();
+
+        startDragOf('M');
+        expect(isSet()).toBe(true);
+        component.onDragEnded();
+        expect(isSet()).toBe(false);
+      });
+
+      it('goes with a list that goes away during the drag', () => {
+        startDragOf('M');
+
+        fixture.destroy();
+
+        expect(isSet()).toBe(false);
+      });
+    });
   });
 
   it('shows the overlay for the hovered row and pauses sorting only inside the strip', () => {
@@ -1390,6 +1423,27 @@ describe('TaskListComponent', () => {
       } as unknown as Parameters<TaskListComponent['drop']>[0]);
 
       expect(store.dispatch).not.toHaveBeenCalled();
+    });
+
+    it('renders right after the moves, before the drop is reported back', () => {
+      const tick = spyOn(TestBed.inject(ApplicationRef), 'tick').and.callFake(() => {
+        expect(store.dispatch).toHaveBeenCalled();
+      });
+      const list: ListData = {
+        listId: 'SUB',
+        listModelId: 'p1',
+        filteredTasks: [{ id: 's1' }, { id: 's2' }],
+      };
+      void component.onDropListDropped(
+        dropEvent({
+          previous: list,
+          target: list,
+          dragged: { id: 's1', parentId: 'p1' },
+          currentIndex: 1,
+        }),
+      );
+
+      expect(tick).toHaveBeenCalledTimes(1);
     });
 
     it('drops in front of the row below when the same list is shown twice', async () => {
