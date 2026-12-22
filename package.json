@@ -305,7 +305,7 @@
     "eslint-plugin-prefer-arrow": "1.2.3",
     "eslint-plugin-prettier": "^5.5.7",
     "fake-indexeddb": "^6.2.7",
-    "fflate": "^0.8.2",
+    "fflate": "^0.8.4",
     "file-saver": "^2.0.5",
     "fs-extra": "^11.3.4",
     "glob": "^15.0.8",
