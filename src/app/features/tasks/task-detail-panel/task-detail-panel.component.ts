@@ -140,6 +140,7 @@ import {
   TASK_PRIORITY_LEVELS,
 } from '../task-priority.const';
 import { getDbDateStr } from '../../../util/get-db-date-str';
+import { ProjectTitlePipe } from '../../../ui/pipes/project-title.pipe';
 
 @Component({
   selector: 'task-detail-panel',
@@ -148,6 +149,7 @@ import { getDbDateStr } from '../../../util/get-db-date-str';
   changeDetection: ChangeDetectionStrategy.OnPush,
   animations: [expandFadeAnimation, expandFadeInOnlyAnimation, fadeAnimation],
   imports: [
+    ProjectTitlePipe,
     PluginIndexComponent,
     TaskTitleComponent,
     TaskDetailItemComponent,
@@ -778,7 +780,7 @@ export class TaskDetailPanelComponent implements OnInit, AfterViewInit, OnDestro
   changeTaskNotes($event: string): void {
     const defaultNotes = this.defaultTaskNotes();
     if (!defaultNotes || !$event || $event.trim() !== defaultNotes.trim()) {
-      this.taskService.update(this.task().id, { notes: $event });
+      this.taskService.updateNotes(this.task(), $event);
     }
   }
 
@@ -794,6 +796,7 @@ export class TaskDetailPanelComponent implements OnInit, AfterViewInit, OnDestro
   estimateTime(): void {
     this._matDialog.open(DialogTimeEstimateComponent, {
       data: { task: this.task() },
+      delayFocusTrap: false,
     });
   }
 

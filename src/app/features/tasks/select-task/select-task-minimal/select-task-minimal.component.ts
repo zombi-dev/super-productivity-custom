@@ -31,10 +31,12 @@ import { map, startWith, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { Observable, Subject } from 'rxjs';
 import { ReactiveFormsModule } from '@angular/forms';
 import { Store } from '@ngrx/store';
+import { IS_ANDROID_WEB_VIEW } from '../../../../util/is-android-web-view';
 import {
   selectStartableTasksActiveContextFirst,
   selectTrackableTasksActiveContextFirst,
 } from '../../../work-context/store/work-context.selectors';
+import { isImeKeyEvent } from '../../../../util/is-ime-key-event';
 import { MentionConfig, MentionModule } from '../../../../ui/mentions';
 import { MentionConfigService } from '../../mention-config.service';
 
@@ -231,7 +233,17 @@ export class SelectTaskMinimalComponent
     }
   }
 
+  // A composition (IME) changes the text in input events, whose keydowns
+  // onKeyDown skips, and MentionDirective can hide the list there.
+  onInput(): void {
+    this._wasMentionListShown = this.isMentionListShown();
+  }
+
   onKeyDown(event: KeyboardEvent): void {
+    // Not in the Android app: some keyboards there send the Enter that submits
+    // while the last word is still underlined (#8791).
+    if (!IS_ANDROID_WEB_VIEW && isImeKeyEvent(event)) return;
+
     // MentionDirective's host listener runs first and stops the propagation of
     // a key the suggestion list used (Enter picks, Escape closes the list); it
     // must not also create the task or close the editor. defaultPrevented

@@ -96,6 +96,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import {
   selectLaterTodayTasksWithSubTasks,
   selectOverdueTasksWithSubTasks,
+  selectRepeatCfgIdsWithUndoneInstance,
 } from '../tasks/store/task.selectors';
 import {
   selectStartOfNextDayDiffMs,
@@ -128,6 +129,7 @@ import {
   selectTaskRepeatCfgsByTagId,
 } from '../task-repeat-cfg/store/task-repeat-cfg.selectors';
 import { TaskRepeatCfg } from '../task-repeat-cfg/task-repeat-cfg.model';
+import { getRepeatCfgRows } from '../task-repeat-cfg/get-repeat-cfg-rows.util';
 import { RepeatCfgPreviewComponent } from '../task-repeat-cfg/repeat-cfg-preview/repeat-cfg-preview.component';
 import { recordSearchNavDebug } from '../../util/search-nav-debug';
 import { dragDelayForTouch, isTouchActive } from '../../util/input-intent';
@@ -206,7 +208,8 @@ export class WorkViewComponent implements OnInit, OnChanges, OnDestroy {
     this.takeABreakService.timeWorkingWithoutABreak$,
   );
   layoutService = inject(LayoutService);
-  readonly isAwaitingFirstTask = inject(OnboardingHintService).isAwaitingFirstTask;
+  readonly onboardingHintService = inject(OnboardingHintService);
+  readonly isAwaitingFirstTask = this.onboardingHintService.isAwaitingFirstTask;
   sectionService = inject(SectionService);
   customizerService = inject(TaskViewCustomizerService);
   workContextService = inject(WorkContextService);
@@ -365,19 +368,20 @@ export class WorkViewComponent implements OnInit, OnChanges, OnDestroy {
   hasNestedDoneTasks = input(false);
   hasDoneTasks = computed(() => this.doneTasks().length > 0 || this.hasNestedDoneTasks());
 
+  /** An empty Today can still list tasks from previous days or for later today below. */
+  isTodayContinuedBelow = computed(
+    () =>
+      this.isShowOverduePanel() ||
+      (this.isOnTodayList() &&
+        (this.laterTodayTasks().length > 0 ||
+          this.laterTodayCalendarEvents().length > 0)),
+  );
+
   // Only when the list is truly empty: overdue, later-today or backlog tasks
   // on screen would contradict a sentence telling the user to add tasks.
   emptyStateHint = computed(() => {
     const ctx = this._activeWorkContext();
-    const hasLaterToday =
-      this.isOnTodayList() &&
-      (this.laterTodayTasks().length > 0 || this.laterTodayCalendarEvents().length > 0);
-    if (
-      !ctx ||
-      this.isShowOverduePanel() ||
-      hasLaterToday ||
-      (this.backlogTasks()?.length ?? 0) > 0
-    ) {
+    if (!ctx || this.isTodayContinuedBelow() || (this.backlogTasks()?.length ?? 0) > 0) {
       return null;
     }
     return getEmptyStateHint(ctx);
@@ -396,6 +400,11 @@ export class WorkViewComponent implements OnInit, OnChanges, OnDestroy {
     return isProject && !this.isInbox() ? 'project' : null;
   });
 
+  /** Named below the welcome's button while the first task is missing. */
+  readonly addTaskShortcut = computed(() =>
+    isTouchActive() ? null : this._globalConfigService.cfg()?.keyboard?.addNewTask,
+  );
+
   todayRemainingInProject = toSignal(this.workContextService.todayRemainingInProject$, {
     initialValue: 0,
   });
@@ -409,13 +418,6 @@ export class WorkViewComponent implements OnInit, OnChanges, OnDestroy {
   selectedTaskId = this.taskService.selectedTaskId;
   isOnTodayList = toSignal(this.workContextService.isTodayList$, { initialValue: false });
   isDoneHidden = signal(!!localStorage.getItem(LS.DONE_TASKS_HIDDEN));
-  // Projected content is built even while its collapsible is closed, so the Done
-  // list is created on first expand only; it is kept afterwards so collapsing
-  // animates the rows out and re-expanding is free.
-  isDoneListBuilt = linkedSignal<boolean, boolean>({
-    source: this.isDoneHidden,
-    computation: (isHidden, previous) => !!previous?.value || !isHidden,
-  });
   isLaterTodayHidden = signal(!!localStorage.getItem(LS.LATER_TODAY_TASKS_HIDDEN));
   isOverdueHidden = signal(!!localStorage.getItem(LS.OVERDUE_TASKS_HIDDEN));
   isRepeatCfgsHidden = signal(!!localStorage.getItem(LS.REPEAT_CFGS_HIDDEN));
@@ -456,9 +458,25 @@ export class WorkViewComponent implements OnInit, OnChanges, OnDestroy {
     { initialValue: [] as TaskRepeatCfg[] },
   );
 
+  // The series are not filtered themselves, so they would contradict a filter.
   isShowRepeatCfgsPanel = computed(
     () =>
-      !this.customizerService.isCustomized() && this.repeatCfgsForContext().length > 0,
+      !this.customizerService.selectedFilter().type &&
+      this.repeatCfgsForContext().length > 0,
+  );
+
+  private _repeatCfgIdsWithOpenCopy = toSignal(
+    this._store.select(selectRepeatCfgIdsWithUndoneInstance),
+    // The selector runs on every task change, e.g. each second while tracking.
+    { initialValue: [] as string[], equal: fastArrayCompare },
+  );
+
+  repeatCfgRows = computed(() =>
+    getRepeatCfgRows(
+      this.repeatCfgsForContext(),
+      this._repeatCfgIdsWithOpenCopy(),
+      this._todayStr(),
+    ),
   );
 
   // Section Logic

@@ -1,5 +1,6 @@
 import { IS_ELECTRON } from '../../app.constants';
 import { DistChannel } from '../../util/get-app-version-str';
+import { USE_OFFICIAL_RELEASES } from '../../../../electron/shared-with-frontend/update-channel';
 
 /**
  * Channels whose store / package manager updates the app on its own —
@@ -20,7 +21,7 @@ const SELF_UPDATING_CHANNELS: readonly DistChannel[] = [
 
 /** Whether this build has no update channel of its own and should check for updates. */
 export const isUpdateCheckPossible = (): boolean => {
-  if (!IS_ELECTRON) {
+  if (!IS_ELECTRON || !USE_OFFICIAL_RELEASES) {
     // Mobile builds update via their stores; the web app updates via the
     // service worker (InitialPwaUpdateCheckService).
     return false;

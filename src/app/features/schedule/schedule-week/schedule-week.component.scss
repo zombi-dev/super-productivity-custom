@@ -21,8 +21,11 @@
   // Enable horizontal scroll when viewport is too small for 7 days
   &[data-horizontal-scroll] {
     .week-header {
-      // Force width to match grid width for horizontal scrolling
-      width: fit-content;
+      // As wide as the grid below. Spelled out, because `fit-content` ends at the
+      // window's edge here and leaves the days one scrolls to without a background.
+      width: calc(
+        var(--schedule-time-width) + var(--nr-of-days) * var(--schedule-day-width)
+      );
       min-width: 100%;
 
       // Match grid-container column widths exactly
@@ -102,7 +105,6 @@
 
   // State-based styles using host classes
   &.isCtrlKeyPressed {
-    .current-time,
     .work-start > div,
     .work-end > div,
     schedule-event,
@@ -120,10 +122,14 @@
     }
   }
 
+  // Drawing a new block: dragging must not select the time labels.
+  &.is-creating-task {
+    user-select: none;
+  }
+
   // When dragging without shift key, disable pointer events on schedule-events
   // This prevents dropping tasks on other events (forces time-based scheduling)
   &.is-dragging:not(.isShiftKeyPressed) {
-    .current-time,
     schedule-event,
     schedule-event ::ng-deep * {
       pointer-events: none !important;
@@ -427,6 +433,8 @@ schedule-tray {
 }
 
 .current-time {
+  // A click in the row the line is drawn in belongs to the day column below it.
+  pointer-events: none;
   border-top: 2px solid var(--c-accent);
   position: relative;
   top: calc(50% - 1px);
@@ -623,7 +631,6 @@ schedule-tray {
   z-index: 1000;
   box-shadow: var(--whiteframe-shadow-8dp);
   transform-origin: center top;
-  border-radius: 0;
   transform: scale(var(--scale)) !important;
 
   :host.is-dragging:not(.isShiftKeyPressed) & {

@@ -11,6 +11,7 @@ import {
   InvalidDataSPError,
   MissingCredentialsSPError,
   NetworkUnavailableSPError,
+  WebPageResponseSPError,
 } from '../errors';
 import {
   executeNativeRequestWithRetry,
@@ -50,6 +51,8 @@ interface ServerSeqKeys {
   account: string;
   /** The only key that versions up to v20.4 read. */
   token: string;
+  /** Names the token whatever address the server is reached at. */
+  tokenId: string;
 }
 
 const LAST_SERVER_SEQ_KEY_PREFIX = 'super_sync_last_server_seq_';
@@ -357,13 +360,30 @@ export class SuperSyncProvider
   }
 
   async setLastServerSeq(seq: number): Promise<void> {
-    const { account, token } = await this._getServerSeqKeys();
+    const { account, token, tokenId } = await this._getServerSeqKeys();
     this._deps.storage.setLastServerSeq(account, seq);
     // Keeps the position when the user goes back to a version up to v20.4.
     if (token !== account) {
       this._deps.storage.setLastServerSeq(token, seq);
     }
-    this._deps.storage.setLastSyncedAccount(account);
+    this._deps.storage.setLastSyncedAccount({ account, tokenId });
+  }
+
+  /**
+   * Whether this device synced with the current account before, but with another
+   * account since (#12709). Ends when a cursor is stored for the current one.
+   *
+   * One token on two addresses is one server, reached from home and from away.
+   */
+  async isReturnToEarlierAccount(): Promise<boolean> {
+    const { account, tokenId } = await this._getServerSeqKeys();
+    const last = this._deps.storage.getLastSyncedAccount();
+    return (
+      last !== null &&
+      last.account !== account &&
+      last.tokenId !== tokenId &&
+      (this._deps.storage.getLastServerSeq(account) ?? 0) > 0
+    );
   }
 
   async uploadSnapshot(
@@ -740,7 +760,8 @@ export class SuperSyncProvider
   /**
    * See `SuperSyncWebSocketAccess.getWebSocketTicket`. Goes through
    * `_fetchApi`, so native platforms use the same request path as every
-   * other SuperSync call. Throws `AuthFailSPError` on 401/403.
+   * other SuperSync call. Throws `AuthFailSPError` when the server refuses the
+   * token.
    */
   async getWebSocketTicket(clientId: string): Promise<string | null> {
     const cfg = await this._cfgOrError();
@@ -863,18 +884,14 @@ export class SuperSyncProvider
    * a new sign-in only the entry under the account exists. The higher one is
    * what this device has applied, so both continue there.
    *
-   * The entry under the account ends when the device syncs with another account:
-   * the local data is no longer this account's, so a new token must start at 0,
-   * where the user is asked which data to keep.
+   * Reading an entry is no sync, so it names the last synced account only when
+   * none is known yet, as after the update from such a version.
    */
-  private _alignServerSeqs({ account, token }: ServerSeqKeys): void {
+  private _alignServerSeqs({ account, token, tokenId }: ServerSeqKeys): void {
     if (token === account) {
       return;
     }
     const { storage } = this._deps;
-    if (storage.getLastSyncedAccount() !== account) {
-      storage.removeLastServerSeq(account);
-    }
     const accountSeq = storage.getLastServerSeq(account);
     const tokenSeq = storage.getLastServerSeq(token);
     if (accountSeq === tokenSeq) {
@@ -883,7 +900,9 @@ export class SuperSyncProvider
     const seq = Math.max(accountSeq ?? 0, tokenSeq ?? 0);
     storage.setLastServerSeq(account, seq);
     storage.setLastServerSeq(token, seq);
-    storage.setLastSyncedAccount(account);
+    if (storage.getLastSyncedAccount() === null) {
+      storage.setLastSyncedAccount({ account, tokenId });
+    }
   }
 
   /**
@@ -896,14 +915,15 @@ export class SuperSyncProvider
     accessToken: string,
   ): ServerSeqKeys {
     const token = this._hashServerSeqKey(baseUrl, accessToken);
+    const tokenId = this._hashServerSeqKey(undefined, accessToken);
     const accountId = this._getAccountId(accessToken);
     if (accountId === null) {
-      return { account: token, token };
+      return { account: token, token, tokenId };
     }
     // The browser sign-in saves the URL without the trailing slash that a typed
     // one may have. Requests treat both alike, so the cursor must too.
     const url = (baseUrl || this._deps.defaultBaseUrl).replace(/\/$/, '');
-    return { account: this._hashServerSeqKey(url, `user:${accountId}`), token };
+    return { account: this._hashServerSeqKey(url, `user:${accountId}`), token, tokenId };
   }
 
   private _hashServerSeqKey(baseUrl: string | undefined, target: string): string {
@@ -933,8 +953,10 @@ export class SuperSyncProvider
    * Throws `ClientUpdateRequiredSPError` for the minimum-version refusal
    * (matched by `errorCode`, whatever the status), then `AuthFailSPError`
    * for 401/403. The refusal is checked first so it can never count as an
-   * auth failure, which signs the user out after three strikes. Body is NOT
-   * retained on either error (would land in
+   * auth failure, which signs the user out after three strikes. Neither may a
+   * proxy's own 401/403 (#12732): every server version sends its reason as
+   * JSON `error`, so without one the answer isn't the server's. Body is NOT
+   * retained on any of these errors (would land in
    * `AdditionalLogErrorBase.additionalLog` and leak user content from a
    * malformed response).
    */
@@ -947,7 +969,13 @@ export class SuperSyncProvider
     }
     if (status === 401 || status === 403) {
       const { reason } = this._extractServerErrorDetails(body, status);
-      throw new AuthFailSPError(reason || `Authentication failed (HTTP ${status})`);
+      if (!reason) {
+        this._deps.logger.warn(
+          `${this._logLabel}: HTTP ${status} without the server's JSON error, not counted as a rejected sign-in`,
+        );
+        throw new WebPageResponseSPError();
+      }
+      throw new AuthFailSPError(reason);
     }
   }
 
@@ -1097,16 +1125,18 @@ export class SuperSyncProvider
       throw new NetworkUnavailableSPError();
     }
     // Our own thrown errors (`AuthFailSPError`, `ClientUpdateRequiredSPError`,
-    // `MissingCredentialsSPError`, `SuperSyncHttpStatusError` from the non-2xx
-    // branch) carry only scrubbed content and propagate unchanged. Foreign
-    // errors from the native HTTP executor (e.g. iOS TLS-cert errors like
-    // "Hostname mismatch for example.com") can embed the resolved hostname in
-    // `.message`. Replace those with a name-only surface; the logger
-    // above also records only error name/code metadata.
+    // `MissingCredentialsSPError`, `WebPageResponseSPError`,
+    // `SuperSyncHttpStatusError` from the non-2xx branch) carry only scrubbed
+    // content and propagate unchanged. Foreign errors from the native HTTP
+    // executor (e.g. iOS TLS-cert errors like "Hostname mismatch for
+    // example.com") can embed the resolved hostname in `.message`. Replace
+    // those with a name-only surface; the logger above also records only error
+    // name/code metadata.
     if (
       error instanceof AuthFailSPError ||
       error instanceof ClientUpdateRequiredSPError ||
       error instanceof MissingCredentialsSPError ||
+      error instanceof WebPageResponseSPError ||
       error instanceof SuperSyncHttpStatusError
     ) {
       throw error;
@@ -1128,6 +1158,7 @@ export class SuperSyncProvider
       error instanceof AuthFailSPError ||
       error instanceof ClientUpdateRequiredSPError ||
       error instanceof MissingCredentialsSPError ||
+      error instanceof WebPageResponseSPError ||
       error instanceof SuperSyncHttpStatusError
     ) {
       return false;
@@ -1278,7 +1309,11 @@ export class SuperSyncProvider
 
         // CRITICAL: Read response body BEFORE clearing timeout
         // The timeout must cover the entire response cycle including JSON parsing
-        const data = (await response.json()) as T;
+        const data = (await response.json().catch((error: unknown) => {
+          // Not JSON, so not the server's answer (#12732). An abort or a lost
+          // connection while reading the body stays what it is.
+          throw error instanceof SyntaxError ? new WebPageResponseSPError() : error;
+        })) as T;
         clearTimeout(timeoutId);
 
         const duration = Date.now() - startTime;
@@ -1423,6 +1458,10 @@ export class SuperSyncProvider
         );
       }
 
+      // The native executor parses JSON answers, so text is not the server's (#12732).
+      if (typeof response.data === 'string') {
+        throw new WebPageResponseSPError();
+      }
       return response.data as T;
     } catch (error) {
       this._handleNativeRequestError(error, path, startTime);

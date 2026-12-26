@@ -1,11 +1,12 @@
 <input
   #input
   [formControl]="taskSelectCtrl"
-  [placeholder]="placeholder() || 'Enter task name...'"
+  [placeholder]="placeholder()"
   [matAutocomplete]="auto"
   [mentionConfig]="(mentionCfg$ | async) ?? {}"
   (listShownChange)="onMentionListShownChange($event)"
   (blur)="onBlur()"
+  (input)="onInput()"
   (keydown)="onKeyDown($event)"
   matInput
   autocomplete="off"

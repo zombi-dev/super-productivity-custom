@@ -1,88 +1,132 @@
-import { FH } from '../schedule.const';
 import {
-  calculatePlaceholderForGridMove,
-  PlaceholderInfo,
+  buildPlaceholder,
+  getClickRange,
+  getDragRange,
+  getGridPointerPosition,
 } from './schedule-week-placeholder.util';
 
-describe('calculatePlaceholderForGridMove', () => {
-  const ROW_PX = 10;
-  const TOTAL_ROWS = 24 * FH;
-  const DAYS = ['2026-12-18', '2026-12-19'];
-  // As in the template, each day column is split into two segments: today's at
-  // the current time (12:00 is row 144), other days' at the work start (09:00
-  // is row 109). The two split rows differ modulo 3.
-  const SPLIT_ROWS = [144, 109];
-  // Row 151 is 12:30, below both splits.
-  const ROW_12_30 = 151;
+const at = (hours: number, minutes = 0): number => {
+  const hourMinutes = hours * 60;
+  return hourMinutes + minutes;
+};
 
-  let grid: HTMLElement;
-  let segments: { dayIndex: number; startRow: number; endRow: number; el: HTMLElement }[];
-
-  beforeEach(() => {
-    grid = document.createElement('div');
-    grid.style.display = 'grid';
-    grid.style.gridTemplateRows = `repeat(${TOTAL_ROWS}, ${ROW_PX}px)`;
-    segments = [];
-    SPLIT_ROWS.forEach((splitRow, dayIndex) => {
-      for (const [startRow, endRow] of [
-        [1, splitRow],
-        [splitRow, TOTAL_ROWS + 1],
-      ]) {
-        const el = document.createElement('div');
-        el.className = 'col';
-        el.style.gridColumn = `${dayIndex + 2}`;
-        el.style.gridRow = `${startRow} / span ${endRow - startRow}`;
-        grid.appendChild(el);
-        segments.push({ dayIndex, startRow, endRow, el });
-      }
+describe('schedule-week-placeholder.util', () => {
+  describe('getClickRange', () => {
+    it('snaps the start down to 15 minutes and uses the 30-minute default', () => {
+      expect(getClickRange(at(9, 14))).toEqual({
+        startMinutes: at(9),
+        durationMinutes: 30,
+      });
     });
-    document.body.appendChild(grid);
-  });
 
-  afterEach(() => grid.remove());
-
-  const placeholderAt = (
-    dayIndex: number,
-    gridRow: number,
-    isTouchPrimary: boolean,
-  ): PlaceholderInfo | null => {
-    const segment = segments.find(
-      (s) => s.dayIndex === dayIndex && s.startRow <= gridRow && gridRow < s.endRow,
-    )!;
-    return calculatePlaceholderForGridMove({
-      event: {
-        target: segment.el,
-        offsetY: (gridRow - segment.startRow + 0.5) * ROW_PX,
-      } as unknown as MouseEvent,
-      gridElement: grid,
-      days: DAYS,
-      isTouchPrimary,
+    it('keeps the block inside the day', () => {
+      expect(getClickRange(at(23, 50))).toEqual({
+        startMinutes: at(23, 30),
+        durationMinutes: 30,
+      });
     });
-  };
-
-  it('snaps a touch to the same time in today’s column as in another day’s', () => {
-    expect(placeholderAt(0, ROW_12_30, true)).toEqual(
-      jasmine.objectContaining({ time: '12:15', date: DAYS[0] }),
-    );
-    expect(placeholderAt(1, ROW_12_30, true)).toEqual(
-      jasmine.objectContaining({ time: '12:15', date: DAYS[1] }),
-    );
   });
 
-  it('snaps a touch to quarter hours above and below the split in every column', () => {
-    // Rows 1 and 2 are left out: their touch rows lie above the grid (#12557).
-    for (let gridRow = 3; gridRow <= TOTAL_ROWS; gridRow++) {
-      const today = placeholderAt(0, gridRow, true)!.time;
-      const tomorrow = placeholderAt(1, gridRow, true)!.time;
-      expect(today).withContext(`row ${gridRow}`).toBe(tomorrow);
-      expect(Number(today.split(':')[1]) % 15)
-        .withContext(`row ${gridRow}`)
-        .toBe(0);
-    }
+  describe('getDragRange', () => {
+    it('extends down to the next 15-minute step below the pointer', () => {
+      expect(getDragRange(at(9, 5), at(10, 20))).toEqual({
+        startMinutes: at(9),
+        durationMinutes: 90,
+      });
+    });
+
+    it('keeps the slot the drag started in when dragging up', () => {
+      expect(getDragRange(at(10, 5), at(9, 20))).toEqual({
+        startMinutes: at(9, 15),
+        durationMinutes: 60,
+      });
+    });
+
+    it('is at least one step long', () => {
+      expect(getDragRange(at(9, 5), at(9, 6))).toEqual({
+        startMinutes: at(9),
+        durationMinutes: 15,
+      });
+    });
+
+    it('ends at midnight at the latest', () => {
+      expect(getDragRange(at(23), at(24) - 1)).toEqual({
+        startMinutes: at(23),
+        durationMinutes: 60,
+      });
+    });
   });
 
-  it('keeps the mouse block one row above the pointer in every column', () => {
-    expect(placeholderAt(0, ROW_12_30, false)?.time).toBe('12:25');
-    expect(placeholderAt(1, ROW_12_30, false)?.time).toBe('12:25');
+  describe('buildPlaceholder', () => {
+    it('maps minutes to 5-minute grid rows', () => {
+      expect(
+        buildPlaceholder(
+          { date: '2026-12-10', gridColumn: 3 },
+          { startMinutes: at(9, 15), durationMinutes: 90 },
+          true,
+        ),
+      ).toEqual({
+        style: 'grid-row: 112 / span 18; grid-column: 3 / span 1',
+        time: '9:15',
+        date: '2026-12-10',
+        durationMs: 90 * 60 * 1000,
+      });
+    });
+
+    it('leaves the duration unset when the user did not choose it', () => {
+      expect(
+        buildPlaceholder(
+          { date: '2026-12-10', gridColumn: 2 },
+          { startMinutes: 0, durationMinutes: 30 },
+          false,
+        ).durationMs,
+      ).toBeNull();
+    });
+  });
+
+  describe('getGridPointerPosition', () => {
+    let grid: HTMLElement;
+    let col: HTMLElement;
+
+    beforeEach(() => {
+      grid = document.createElement('div');
+      grid.style.display = 'grid';
+      grid.style.gridTemplateRows = 'repeat(288, 10px)';
+      grid.style.position = 'fixed';
+      grid.style.top = '0';
+      col = document.createElement('div');
+      col.className = 'col';
+      col.style.gridColumn = '3';
+      grid.appendChild(col);
+      document.body.appendChild(grid);
+    });
+
+    afterEach(() => grid.remove());
+
+    const eventAt = (target: HTMLElement, clientY: number): MouseEvent => {
+      const event = new MouseEvent('mousemove', { clientY });
+      Object.defineProperty(event, 'target', { value: target });
+      return event;
+    };
+
+    it('reads the day from the column and the minute from the pointer height', () => {
+      // 12 rows of 10px per hour: 9:30 is 114 rows down
+      const position = getGridPointerPosition({
+        event: eventAt(col, 1140),
+        gridElement: grid,
+        days: ['2026-12-09', '2026-12-10'],
+      });
+      expect(position).toEqual({ date: '2026-12-10', gridColumn: 3, minutes: 570 });
+    });
+
+    it('ignores pointers that are not over a day column', () => {
+      expect(
+        getGridPointerPosition({
+          event: eventAt(grid, 100),
+          gridElement: grid,
+          days: ['2026-12-09', '2026-12-10'],
+        }),
+      ).toBeNull();
+    });
   });
 });

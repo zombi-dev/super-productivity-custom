@@ -39,11 +39,10 @@ import { dateStrToUtcDate } from '../../../util/date-str-to-utc-date';
 import { formatMonthDay } from '../../../util/format-month-day.util';
 
 /**
- * Right-click / long-press menu for a recurring series: edit, move to another
- * project, pause or resume, delete, and for a future day of it (`targetDate`)
- * skip or separate that day. Day actions come first, set apart, so the series'
- * "Delete" can't be read as deleting the day. Renders nothing visible;
- * `triggerEl` is the row it opens on.
+ * Right-click / long-press menu for a recurring series: edit, pause or
+ * resume, delete, and for a future day of it (`targetDate`) finish, skip or
+ * separate that day. Day actions come first, set apart, so the series' "Delete" can't
+ * be read as deleting the day. Renders nothing visible; `triggerEl` is the row it opens on.
  */
 @Component({
   selector: 'repeat-cfg-context-menu',
@@ -75,7 +74,7 @@ export class RepeatCfgContextMenuComponent {
 
   readonly repeatCfg = input.required<TaskRepeatCfg>();
   readonly triggerEl = input.required<HTMLElement>();
-  // The day the row stands for: enables skip/separate and is passed to the dialog.
+  // The day the row stands for: enables the day actions and is passed to the dialog.
   readonly targetDate = input<string | undefined>();
 
   readonly T = T;
@@ -98,6 +97,13 @@ export class RepeatCfgContextMenuComponent {
     return !!day && isDBDateStr(day) && day > this._dateService.todayStr();
   }
 
+  canCompleteDay(): boolean {
+    return this._taskRepeatCfgService.isInstanceCompletable(
+      this.repeatCfg(),
+      this.targetDate(),
+    );
+  }
+
   canSeparateDay(): boolean {
     return (
       this.canSkipDay() &&
@@ -109,11 +115,11 @@ export class RepeatCfgContextMenuComponent {
     );
   }
 
-  /** Same format as ShortDate2Pipe, as in the dialog's buttons. */
+  /** Same format as in the dialog's buttons and on the rows. */
   monthDay(): string {
     return formatMonthDay(
       dateStrToUtcDate(this.targetDate() ?? ''),
-      this._dateTimeFormatService.currentLocale(),
+      this._dateTimeFormatService.monthDayLocale(),
     );
   }
 
@@ -145,6 +151,17 @@ export class RepeatCfgContextMenuComponent {
     }
   }
 
+  completeDay(): void {
+    const day = this.targetDate();
+    if (!day || !this.canCompleteDay()) {
+      return;
+    }
+    void this._taskRepeatCfgService.completeTaskRepeatCfgInstance(
+      this.repeatCfg().id,
+      day,
+    );
+  }
+
   skipDay(): void {
     const day = this.targetDate();
     if (!day || !this.canSkipDay()) {
@@ -167,7 +184,7 @@ export class RepeatCfgContextMenuComponent {
       .afterClosed()
       .subscribe((isConfirm: boolean) => {
         if (isConfirm) {
-          this._taskRepeatCfgService.deleteTaskRepeatCfgInstance(id, day);
+          void this._taskRepeatCfgService.deleteTaskRepeatCfgInstance(id, day);
         }
       });
   }

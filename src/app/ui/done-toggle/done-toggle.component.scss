@@ -106,7 +106,7 @@ $cross-len: 15;
 
     .done-check {
       opacity: 0.5;
-      // Keep the completed glyph visible even when animations are disabled.
+      // the animation only draws it: with animations disabled it is there right away
       stroke-dashoffset: 0;
       animation: draw-check var(--transition-duration-s) ease-out forwards;
     }

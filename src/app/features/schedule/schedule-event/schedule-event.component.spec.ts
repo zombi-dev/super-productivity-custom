@@ -375,6 +375,20 @@ describe('ScheduleEventComponent – isReferenceCalendar', () => {
           new MouseEvent('mousedown', { bubbles: true, cancelable: true, clientY }),
         );
 
+      // rows of 10px, each 5 minutes
+      const placeOnGrid = (): void => {
+        const gridContainer = document.createElement('div');
+        gridContainer.classList.add('grid-container');
+        spyOn(gridContainer, 'getBoundingClientRect').and.returnValue({
+          height: 24 * 12 * 10,
+        } as DOMRect);
+        fixture.nativeElement.parentElement?.insertBefore(
+          gridContainer,
+          fixture.nativeElement,
+        );
+        gridContainer.appendChild(fixture.nativeElement);
+      };
+
       afterEach(() => {
         // release any gesture a failing expectation left armed
         document.dispatchEvent(new MouseEvent('mouseup'));
@@ -415,23 +429,11 @@ describe('ScheduleEventComponent – isReferenceCalendar', () => {
         expect(component._resizeHeight()).toBe('');
       });
 
-      // Rows are 10px in this grid: 5 minutes each. The drag distance may depend
-      // on the height the block starts at.
       const resizeBy = (
         getDeltaY: (startHeight: number) => number,
         event = makeTaskScheduleEvent(),
       ): MockStore => {
-        const gridContainer = document.createElement('div');
-        gridContainer.classList.add('grid-container');
-        spyOn(gridContainer, 'getBoundingClientRect').and.returnValue({
-          height: 24 * 12 * 10,
-        } as DOMRect);
-        fixture.nativeElement.parentElement?.insertBefore(
-          gridContainer,
-          fixture.nativeElement,
-        );
-        gridContainer.appendChild(fixture.nativeElement);
-
+        placeOnGrid();
         const store = TestBed.inject(MockStore);
         spyOn(store, 'dispatch');
         fixture.componentRef.setInput('event', event);
@@ -452,13 +454,6 @@ describe('ScheduleEventComponent – isReferenceCalendar', () => {
             task: { id: 'task-1', changes: { timeEstimate: minutes * 60000 } },
           }),
         );
-
-      it('should save the dragged duration even before the new height is rendered', () => {
-        expectSavedEstimate(
-          resizeBy(() => 120),
-          120,
-        );
-      });
 
       // With 75 minutes spent on a 1-hour estimate, no time is left and the
       // block is drawn at its minimum height.
@@ -523,6 +518,56 @@ describe('ScheduleEventComponent – isReferenceCalendar', () => {
         } finally {
           jasmine.clock().uninstall();
         }
+      });
+
+      // On a 5 minute task the handle is a good part of the block.
+      it('should open the task when the handle is clicked without resizing', () => {
+        const taskService = TestBed.inject(TaskService) as jasmine.SpyObj<TaskService>;
+        const handle = getHandle();
+        mouseDownOnHandle(100);
+        document.dispatchEvent(new MouseEvent('mousemove', { clientY: 101 }));
+        document.dispatchEvent(new MouseEvent('mouseup'));
+        handle.click();
+
+        expect(taskService.setSelectedId).toHaveBeenCalledOnceWith('task-1');
+      });
+
+      it('should not count the gap below a one-row block as a resize', () => {
+        placeOnGrid();
+        const handle = getHandle();
+        spyOnProperty(fixture.nativeElement, 'offsetHeight').and.returnValue(9);
+        handle.dispatchEvent(
+          new MouseEvent('mousedown', { bubbles: true, cancelable: true, clientY: 100 }),
+        );
+        document.dispatchEvent(new MouseEvent('mousemove', { clientY: 101 }));
+
+        expect(component._resizeHeight()).toBe('9px');
+      });
+
+      it('should save the dragged duration even before the new height is rendered', () => {
+        placeOnGrid();
+        const store = TestBed.inject(MockStore);
+        spyOn(store, 'dispatch');
+        const handle = getHandle();
+        handle.dispatchEvent(
+          new MouseEvent('mousedown', { bubbles: true, cancelable: true, clientY: 100 }),
+        );
+        document.dispatchEvent(new MouseEvent('mousemove', { clientY: 220 }));
+        document.dispatchEvent(new MouseEvent('mouseup'));
+
+        expect(store.dispatch).toHaveBeenCalledWith(
+          TaskSharedActions.updateTask({
+            task: {
+              id: 'task-1',
+              changes: { timeEstimate: 7200000 },
+            },
+          }),
+        );
+
+        // The click that ends the drag must not open the task.
+        const taskService = TestBed.inject(TaskService) as jasmine.SpyObj<TaskService>;
+        handle.click();
+        expect(taskService.setSelectedId).not.toHaveBeenCalled();
       });
     });
   });

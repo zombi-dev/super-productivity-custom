@@ -143,6 +143,7 @@ import {
 } from '../util/get-scheduled-date-color';
 import { getWontDoChanges, isWontDoTask } from '../util/is-wont-do-task';
 import { IssueSyncStateService } from '../../issue/two-way-sync/issue-sync-state.service';
+import { ProjectTitlePipe } from '../../../ui/pipes/project-title.pipe';
 
 // Outside a view: tag-list hides the open context's tag, as before.
 const NO_VIEW_TAGS_TO_HIDE = signal<string[] | undefined>(undefined).asReadonly();
@@ -175,6 +176,7 @@ const isInteractiveTarget = (target: EventTarget | null): boolean =>
     '(click)': 'onHostClick($event)',
   },
   imports: [
+    ProjectTitlePipe,
     MatIcon,
     MatMenuTrigger,
     MatIconButton,
@@ -251,6 +253,19 @@ export class TaskComponent implements OnDestroy, AfterViewInit {
       this._taskService.parallel.ids().has(this.task().id),
   );
   isWontDo = computed(() => isWontDoTask(this.task()));
+  // On touch the done box of the task being tracked pauses it, as the hover
+  // button does with a mouse (#10122). Every other done box completes its task.
+  // The task menu then offers "Mark as completed" (keep its condition in step).
+  isTouchPauseToggle = computed(() => {
+    const t = this.task();
+    return (
+      this.isCurrent() &&
+      isTouchActive() &&
+      this._taskService.isTimeTrackingEnabled() &&
+      !t.isDone &&
+      !t.subTasks?.length
+    );
+  });
   isSelected = computed(() => this._taskService.selectedTaskId() === this.task().id);
   // Part of the transient multi-selection (modifier click, Shift+Arrow, X,
   // Ctrl/Cmd+A, touch tap in selection mode).
@@ -474,7 +489,6 @@ export class TaskComponent implements OnDestroy, AfterViewInit {
   isDragOver: boolean = false;
   isDragReady = signal(false);
   private _dragReadyTimeout: number | undefined;
-  private _doneAnimationTimeout: number | undefined;
   private _touchListenerCleanups: (() => void)[] = [];
   ShowSubTasksMode: typeof HideSubTasksMode = HideSubTasksMode;
   isFirstLineHover: boolean = false;
@@ -755,7 +769,6 @@ export class TaskComponent implements OnDestroy, AfterViewInit {
     );
     window.clearTimeout(this._doubleClickTimeout);
     window.clearTimeout(this._dragReadyTimeout);
-    window.clearTimeout(this._doneAnimationTimeout);
     this._touchListenerCleanups.forEach((fn) => fn());
     this._moveToProjectListSub?.unsubscribe();
   }
@@ -951,14 +964,14 @@ export class TaskComponent implements OnDestroy, AfterViewInit {
   moveTaskUp(): void {
     if (this._moveViewRow('up') || this._moveInFamily('up')) return;
     this._moveAndRefocus((id, parentId, isBacklog) =>
-      this._taskService.moveUp(id, parentId, isBacklog),
+      this._taskService.moveUp(id, parentId, isBacklog, this._elementRef.nativeElement),
     );
   }
 
   moveTaskDown(): void {
     if (this._moveViewRow('down') || this._moveInFamily('down')) return;
     this._moveAndRefocus((id, parentId, isBacklog) =>
-      this._taskService.moveDown(id, parentId, isBacklog),
+      this._taskService.moveDown(id, parentId, isBacklog, this._elementRef.nativeElement),
     );
   }
 
@@ -1200,9 +1213,9 @@ export class TaskComponent implements OnDestroy, AfterViewInit {
 
     dialogRef.afterClosed().subscribe((result) => {
       if (result?.action === 'DELETE') {
-        this._taskService.update(task.id, { notes: '' });
+        this._taskService.updateNotes(task, '');
       } else if (typeof result === 'string') {
-        this._taskService.update(task.id, { notes: result });
+        this._taskService.updateNotes(task, result);
       }
       this.focusSelf();
     });
@@ -1224,6 +1237,7 @@ export class TaskComponent implements OnDestroy, AfterViewInit {
     this._matDialog
       .open(DialogTimeEstimateComponent, {
         data: { task: this.task() },
+        delayFocusTrap: false,
       })
       .afterClosed()
       .subscribe(() => this.focusSelf());
@@ -1374,12 +1388,9 @@ export class TaskComponent implements OnDestroy, AfterViewInit {
 
   toggleTaskDone(): void {
     if (!this._multiSelect.isTouchSelectionMode()) this._multiSelect.clear();
-    window.clearTimeout(this._doneAnimationTimeout);
     this.focusNext(true, true);
-    this._doneAnimationTimeout = this._taskService.toggleDoneWithAnimation(
-      this.task().id,
-      this.task().isDone,
-      (v) => this.showDoneAnimation.set(v),
+    this._taskService.toggleDoneWithAnimation(this.task().id, this.task().isDone, (v) =>
+      this.showDoneAnimation.set(v),
     );
   }
 

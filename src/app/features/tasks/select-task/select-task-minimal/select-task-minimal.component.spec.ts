@@ -79,6 +79,24 @@ describe('SelectTaskMinimalComponent', () => {
     fixture.detectChanges();
   });
 
+  // `keyCode: 229` with `isComposing: false` is what Safari sends.
+  for (const init of [
+    { isComposing: true, keyCode: 13 },
+    { isComposing: false, keyCode: 229 },
+  ]) {
+    it(`should keep an Enter that confirms an IME candidate (${JSON.stringify(init)})`, () => {
+      const keyPressed = jasmine.createSpy('keyPressed');
+      component.keyPressed.subscribe(keyPressed);
+      const input: HTMLInputElement = fixture.nativeElement.querySelector('input');
+
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ...init }));
+      expect(keyPressed).not.toHaveBeenCalled();
+
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13 }));
+      expect(keyPressed).toHaveBeenCalledTimes(1);
+    });
+  }
+
   describe('filteredTasks$', () => {
     it('should filter tasks by search text', (done) => {
       component.filteredTasks$.pipe(skip(1), first()).subscribe((result) => {
@@ -167,6 +185,26 @@ describe('SelectTaskMinimalComponent', () => {
       component.onKeyDown(escape);
 
       expect(emitted).toEqual(['#', 'z', 'Escape']);
+    });
+
+    it('should close the editor on Escape after composing text no tag matches', () => {
+      const emitted: string[] = [];
+      component.keyPressed.subscribe((ev) => emitted.push(ev.key));
+      component.onMentionListShownChange(true);
+      component.onKeyDown(new KeyboardEvent('keydown', { key: '#' }));
+
+      // An IME composes "zzz": onKeyDown skips the keydown, and MentionDirective
+      // hides the list in the input event that follows.
+      component.onKeyDown(new KeyboardEvent('keydown', { key: 'z', keyCode: 229 }));
+      component.onMentionListShownChange(false);
+      fixture.nativeElement.querySelector('input').dispatchEvent(new Event('input'));
+
+      const escape = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+      escape.preventDefault();
+      escape.stopImmediatePropagation();
+      component.onKeyDown(escape);
+
+      expect(emitted).toEqual(['#', 'Escape']);
     });
   });
 });
