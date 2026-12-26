@@ -19,7 +19,7 @@ For example, in October the grid starts on November 1 of the previous year.
 
 1. Open **Habits** in the side menu.
    If it is hidden, turn on **Habits** under **Settings → General → App Features**.
-2. Choose **History** above the weekly grid.
+2. Select the **History** clock beside **Today** above the weekly grid.
 3. Find the habit and follow the weekday row to the month you want.
    On a phone, scroll sideways to see earlier weeks.
 4. Hover over a square or tap it to see the date and count or elapsed time.

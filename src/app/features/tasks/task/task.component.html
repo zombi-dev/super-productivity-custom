@@ -60,6 +60,7 @@
             [resetToLastExternalValueTrigger]="t"
             [style.pointer-events]="isTouchActive() && t.title.length ? 'none' : 'auto'"
             [readonly]="isTouchSelectionMode()"
+            [isEditOnClick]="!isOpenDetailsOnClick() || !t.title.length"
             #taskTitleEditEl
             (valueEdited)="updateTaskTitleIfChanged($event)"
             [value]="t.title"
@@ -86,6 +87,7 @@
           <task-hover-controls
             [isShowAddToToday]="isShowAddToToday()"
             [isShowRemoveFromToday]="isShowRemoveFromToday()"
+            [isShowMoveToRegular]="isShowMoveToRegular()"
             [task]="t"
             [isCurrent]="isCurrent()"
             [isSelected]="isSelected()"
@@ -119,15 +121,19 @@
           @if (hasChildTasks()) {
             @let subTaskTimeSpent = sumTasks() | subTaskTotalTimeSpent;
             @if (subTaskTimeLeft() || subTaskTimeSpent) {
-              <div class="time time-total">
+              <div class="time">
                 <div class="time-val">
-                  <mat-icon inline="true">functions</mat-icon>
+                  <mat-icon
+                    inline="true"
+                    style="margin-top: -6px"
+                    >functions
+                  </mat-icon>
                   <span>{{ subTaskTimeSpent | msToString }}</span>
                 </div>
                 <div class="separator">/</div>
                 <div class="time-val">
                   <mat-icon inline="true">hourglass_empty</mat-icon>
-                  <span>{{ subTaskTimeLeft() | msToString }}</span>
+                  {{ subTaskTimeLeft() | msToString }}
                 </div>
               </div>
             }

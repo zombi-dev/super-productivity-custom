@@ -3,6 +3,10 @@ import { LimitedFormlyFieldConfig } from '../config/global-config.model';
 import { IssueProvider } from './issue.model';
 import { IS_ELECTRON } from '../../app.constants';
 import { IS_ANDROID_WEB_VIEW } from '../../util/is-android-web-view';
+import {
+  TASK_PRIORITY_LABEL_KEY,
+  TASK_PRIORITY_LEVELS,
+} from '../tasks/task-priority.const';
 
 // NOTE: FILE IS REQUIRED TO AVOID CIRCULAR DEPENDENCY ISSUES
 
@@ -67,6 +71,25 @@ export const ISSUE_PROVIDER_COMMON_FORM_FIELDS: LimitedFormlyFieldConfig<IssuePr
     // ISSUE_PROVIDER_FF_ADVANCED_SETTINGS_HEADER,
     ISSUE_PROVIDER_FF_DEFAULT_PROJECT,
     {
+      key: 'defaultSchedule',
+      type: 'select',
+      defaultValue: 'today',
+      expressions: {
+        hide: 'model.issueProviderKey === "ICAL"',
+      },
+      props: {
+        label: T.F.ISSUE.FORM.DEFAULT_SCHEDULE,
+        description: T.F.ISSUE.FORM.DEFAULT_SCHEDULE_DESCRIPTION,
+        options: [
+          { value: 'today', label: T.F.ISSUE.FORM.DEFAULT_SCHEDULE_TODAY },
+          {
+            value: 'unscheduled',
+            label: T.F.ISSUE.FORM.DEFAULT_SCHEDULE_UNSCHEDULED,
+          },
+        ],
+      },
+    },
+    {
       key: 'isAutoAddToBacklog',
       type: 'checkbox',
       expressions: {
@@ -112,6 +135,20 @@ export const ISSUE_PROVIDER_COMMON_FORM_FIELDS: LimitedFormlyFieldConfig<IssuePr
       props: {
         label: T.F.ISSUE.DEFAULT_NOTE_LABEL,
         rows: 3,
+      },
+    },
+    {
+      key: 'defaultTaskPriority',
+      type: 'select',
+      props: {
+        label: T.F.ISSUE.DEFAULT_TASK_PRIORITY_LABEL,
+        options: [
+          { value: null, label: T.F.TASK.CMP.PRIORITY_NONE },
+          ...TASK_PRIORITY_LEVELS.map((value) => ({
+            value,
+            label: TASK_PRIORITY_LABEL_KEY[value],
+          })),
+        ],
       },
     },
     // ISSUE_PROVIDER_FF_LINE,

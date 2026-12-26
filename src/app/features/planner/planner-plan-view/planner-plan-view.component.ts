@@ -99,7 +99,12 @@ export class PlannerPlanViewComponent {
   }
 
   private _scrollToElement(host: HTMLElement, el: HTMLElement): void {
-    host.scrollTo({ top: el.offsetTop - host.offsetTop, behavior: 'smooth' });
+    if (host.scrollWidth > host.clientWidth) {
+      // Desktop lays days out in columns. Inline start also handles RTL.
+      el.scrollIntoView({ inline: 'start', block: 'nearest', behavior: 'smooth' });
+    } else {
+      host.scrollTo({ top: el.offsetTop - host.offsetTop, behavior: 'smooth' });
+    }
     this._waitForScrollEnd();
   }
 

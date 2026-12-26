@@ -40,7 +40,6 @@ import {
   HeatmapData,
   HeatmapGoal,
 } from '../../../ui/heatmap/heatmap.component';
-import { SegmentedButtonGroupComponent } from '../../../ui/segmented-button-group/segmented-button-group.component';
 import { msToString } from '../../../ui/duration/ms-to-string.pipe';
 import { HeatmapLegendComponent } from '../../../ui/heatmap/heatmap-legend.component';
 
@@ -58,7 +57,6 @@ interface HabitDay {
     CommonModule,
     HeatmapComponent,
     HeatmapLegendComponent,
-    SegmentedButtonGroupComponent,
     TranslatePipe,
     MatButtonModule,
     MatIconModule,
@@ -93,10 +91,6 @@ export class HabitTrackerComponent {
 
   dayOffset = signal(0);
   readonly showHistory = signal(false);
-  readonly views = [
-    { id: 'weekly', labelKey: T.F.SIMPLE_COUNTER.HABIT_TRACKER.WEEKLY },
-    { id: 'history', labelKey: T.MH.HISTORY },
-  ];
 
   private readonly _adapter = inject(DateAdapter);
   private readonly _localeChange = toSignal(this._adapter.localeChanges);

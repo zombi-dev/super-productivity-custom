@@ -189,6 +189,7 @@ const project = (path: string, data: unknown): unknown => {
     return pick(data, [
       'id',
       'title',
+      ...(path.endsWith('/:id') ? ['notes'] : []),
       'projectId',
       'tagIds',
       'timeEstimate',
@@ -358,6 +359,7 @@ const crud = (
   required: string[],
   extraCreate: Fields = {},
   query: Fields = {},
+  extraUpdate: Fields = {},
 ): ToolSpec[] => {
   return [
     route(
@@ -381,7 +383,7 @@ const crud = (
       'Edit the supplied fields of a ' + name + '.',
       'PATCH',
       path + '/:id',
-      fields,
+      { ...fields, ...extraUpdate },
     ),
     route(
       'delete_' + name,
@@ -670,6 +672,13 @@ export const workspaceTools: ToolSpec[] = [
     ['taskId'],
     { taskId: id },
     { projectId: id },
+    {
+      title: { ...title, description: 'Title for future instances only.' },
+      notes: {
+        ...text,
+        description: 'Notes for future instances only. An empty string clears them.',
+      },
+    },
   ),
   ...crud('habit', '/simple-counters', habitFields, ['title'], {
     type: choice('ClickCounter', 'StopWatch'),

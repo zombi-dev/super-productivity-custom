@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Action, Store, StoreModule } from '@ngrx/store';
 import { Actions, EffectsModule } from '@ngrx/effects';
+import { provideTranslateService } from '@ngx-translate/core';
 import { Subscription, take } from 'rxjs';
 import { DateService } from '../../../core/date/date.service';
 import { GlobalConfigEffects } from './global-config.effects';
@@ -112,6 +113,7 @@ describe('start-of-next-day offset across operation replay', () => {
         EffectsModule.forRoot([GlobalConfigEffects]),
       ],
       providers: [
+        provideTranslateService(),
         { provide: LanguageService, useValue: { setLng: (): void => undefined } },
         { provide: SnackService, useValue: { open: (): void => undefined } },
         { provide: KeyboardLayoutService, useValue: new KeyboardLayoutService() },

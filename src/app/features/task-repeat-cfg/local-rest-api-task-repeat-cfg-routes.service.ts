@@ -110,7 +110,11 @@ export class LocalRestApiTaskRepeatCfgRoutesService implements LocalRestApiFeatu
     cfgId: string,
     body: unknown,
   ): Promise<LocalRestApiResponsePayload> {
-    return this._toResponse(requestId, 200, await this._writeService.update(cfgId, body));
+    return this._toResponse(
+      requestId,
+      200,
+      await this._writeService.update(cfgId, body, { allowContent: true }),
+    );
   }
 
   private async _handleDelete(

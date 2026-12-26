@@ -51,7 +51,6 @@ describe('TimeBlockSyncEffects', () => {
   let timeBlockDef: Record<string, jasmine.Spy>;
   let bulkDeleteSidecarDayOnlyIds: string[];
   /** Whether issue providers other than `provider` are calendars. */
-  let isCalendarPlugin: boolean;
   let getByIdOnce$Spy: jasmine.Spy;
   let store: MockStore;
   let provider: TestProvider;
@@ -83,7 +82,6 @@ describe('TimeBlockSyncEffects', () => {
       deleteEvent: deleteEventSpy,
     };
     bulkDeleteSidecarDayOnlyIds = [];
-    isCalendarPlugin = true;
     getByIdOnce$Spy = jasmine
       .createSpy('getByIdOnce$')
       .and.callFake((id: string) => of(createTask(id)));
@@ -123,7 +121,7 @@ describe('TimeBlockSyncEffects', () => {
               definition: {
                 getHeaders: () => ({}),
                 timeBlock:
-                  key === provider.issueProviderKey || (isCalendarPlugin && key !== 'plugin:linear-issue-provider')
+                  key === provider.issueProviderKey || key === 'plugin:other-calendar'
                     ? timeBlockDef
                     : undefined,
               },
@@ -1474,7 +1472,6 @@ describe('TimeBlockSyncEffects', () => {
         );
 
       it('skips an issue poll that renames or moves a day task', fakeAsync(() => {
-        isCalendarPlugin = false;
         const task = createDayTask('task-1', dayStr(1), {
           issueId: '12',
           issueProviderId: 'github-1',
@@ -1546,7 +1543,6 @@ describe('TimeBlockSyncEffects', () => {
     }
 
     it('writes a planned task from an issue tracker', fakeAsync(() => {
-      isCalendarPlugin = false;
       const task = createDayTask('task-1', dayStr(1), {
         issueId: '12',
         issueProviderId: 'tracker-1',

@@ -79,7 +79,7 @@
               [matTooltip]="T.F.TASK.CMP.PARALLEL_TIMERS | translate"
               [attr.aria-label]="T.F.TASK.CMP.PARALLEL_TIMERS | translate"
             >
-              +{{ taskService.parallel.ids().size }}
+              <span class="timer-count">+{{ taskService.parallel.ids().size }}</span>
             </button>
             <mat-menu #runningTimers="matMenu">
               @if (currentTask(); as main) {
@@ -98,11 +98,12 @@
                   <mat-icon>pause</mat-icon>{{ extra.title }}
                 </button>
               }
+              <mat-divider />
               <button
                 mat-menu-item
                 (click)="taskService.pauseCurrent()"
               >
-                <mat-icon>stop</mat-icon>{{ T.F.TASK.CMP.PAUSE_ALL | translate }}
+                <mat-icon>pause_circle</mat-icon>{{ T.F.TASK.CMP.PAUSE_ALL | translate }}
               </button>
             </mat-menu>
           }

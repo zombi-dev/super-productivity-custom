@@ -30,6 +30,7 @@ export type MiscConfig = Readonly<{
   isMinimizeToTray: boolean;
   /** Optional for compatibility with settings saved before this option existed. */
   isHideNavTaskCount?: boolean;
+  isKeepCompletedInPlace?: boolean;
   /** Desktop only; absent in older persisted settings, defaults to off. */
   isShowDueTaskBadge?: boolean;
   // Legacy: the local REST API switch is device-local now (Electron main's
@@ -94,6 +95,8 @@ export type TasksConfig = Readonly<{
    * older data lacks it; readers fall back to `'chevrons'` for missing/unknown.
    */
   priorityIconPreset?: string;
+  // Optional for on-disk configs that predate it; absent means off (click edits the title)
+  isOpenDetailsOnClick?: boolean;
 }>;
 
 export type ShortSyntaxConfig = Readonly<{
@@ -350,6 +353,12 @@ export type FocusModeConfig = Readonly<{
    * default — the default start plays a quick inline rocket launch and begins.
    */
   isShowPreparation?: boolean;
+  /**
+   * Duration of the preparation countdown in seconds (1-60). Absent →
+   * DEFAULT_PREPARATION_DURATION_SECONDS (5), matching the hardcoded countdown
+   * used before this setting existed.
+   */
+  preparationDuration?: number;
   focusModeSound?: 'off' | 'tick' | 'whiteNoise';
   /**
    * Volume of the focus-mode ambient sound (tick / white noise) in percent of

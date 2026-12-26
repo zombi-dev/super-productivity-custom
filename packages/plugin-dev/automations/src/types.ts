@@ -27,6 +27,7 @@ export type ConditionType =
   | 'titleStartsWith'
   | 'projectIs'
   | 'hasTag'
+  // Matches the current day, independent of the task's due date.
   | 'weekdayIs';
 
 export interface Condition {

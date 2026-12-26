@@ -369,6 +369,14 @@ registerIssueProvider({
 
   fieldMappings: [
     { ...textMapping('notes', 'body', 'off'), isPullOnly: true },
+    {
+      taskField: 'tagIds',
+      issueField: 'labels',
+      defaultDirection: 'off',
+      isPullOnly: true,
+      toIssueValue: (value: unknown) => value,
+      toTaskValue: (value: unknown) => value ?? [],
+    },
     // Imported on add; syncing later changes is opt-in so existing tasks' local
     // estimates are not overwritten (#8263). 0 means "no estimate" and keeps the task's.
     {

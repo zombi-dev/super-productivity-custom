@@ -252,7 +252,16 @@ async function launch() {
       quickSetting: 'DAILY',
       startDate: today,
     });
-    await result('update_repeat_rule', { id: repeat.id, isPaused: true });
+    await result('update_repeat_rule', {
+      id: repeat.id,
+      isPaused: true,
+      title: 'Future task',
+      notes: 'Future notes',
+    });
+    const updatedRule = await result('get_repeat_rule', { id: repeat.id });
+    assert.equal(updatedRule.title, 'Future task');
+    assert.equal(updatedRule.notes, 'Future notes');
+    assert.equal((await result('get_task_details', { id: other.id })).notes, 'changed');
     await result('delete_repeat_rule', { id: repeat.id });
     assert.equal((await call('delete_task', { id: '../status' })).isError, true);
     const child = await result('create_task_detailed', {

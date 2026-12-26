@@ -159,6 +159,27 @@ $tabs-wrap-below: 640px;
       line-height: var(--line-height-snug);
       letter-spacing: var(--letter-spacing-tighter);
     }
+
+    .plugin-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--s2);
+      margin-bottom: var(--s3);
+
+      .section-title,
+      .settings-search {
+        margin: 0;
+      }
+
+      .settings-search {
+        flex: 1 1 14rem;
+        max-width: 20rem;
+        // Let the field extend into the heading's vertical whitespace.
+        margin-block: calc(-1 * var(--s));
+        margin-inline-start: auto;
+      }
+    }
   }
 
   collapsible {

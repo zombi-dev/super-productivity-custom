@@ -90,6 +90,26 @@ const nthWeekdayDueDay = (page: Page, weekday: number, nth: number): Promise<str
   );
 
 test.describe('Short Syntax', () => {
+  test('editing a title adds a tag while retaining existing ones', async ({
+    page,
+    workViewPage,
+    taskPage,
+    tagPage,
+    testPrefix,
+  }) => {
+    await workViewPage.waitForTaskList();
+    await tagPage.createTag('addedTag');
+    await workViewPage.addTask('TagKeeper');
+    const task = page.locator('task').filter({ hasText: 'TagKeeper' }).first();
+    const tags = task.locator('tag-list tag .tag-title');
+    await tagPage.assignTagToTask(task, 'keepTag');
+    await expect(tags.filter({ hasText: 'keepTag' })).toHaveCount(1);
+    await taskPage.editTaskTitle(task, `${testPrefix}-TagKeeper #addedTag`);
+    await expect(tags.filter({ hasText: 'addedTag' })).toHaveCount(1);
+    await expect(tags.filter({ hasText: 'keepTag' })).toHaveCount(1);
+    await expect(taskPage.getTaskTitle(task)).not.toContainText('#addedTag');
+  });
+
   test('should add task with project via short syntax', async ({
     page,
     workViewPage,

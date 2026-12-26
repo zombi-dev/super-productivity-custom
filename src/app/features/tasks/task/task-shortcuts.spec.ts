@@ -18,6 +18,7 @@ import { TaskSharedActions } from '../../../root-store/meta/task-shared.actions'
 import { DateService } from '../../../core/date/date.service';
 import { GlobalTrackingIntervalService } from '../../../core/global-tracking-interval/global-tracking-interval.service';
 import { LayoutService } from '../../../core-ui/layout/layout.service';
+import { TasksConfig } from '../../config/global-config.model';
 import { GlobalConfigService } from '../../config/global-config.service';
 import { ProjectService } from '../../project/project.service';
 import { TaskRepeatCfgService } from '../../task-repeat-cfg/task-repeat-cfg.service';
@@ -33,6 +34,7 @@ import { TaskService } from '../task.service';
 import { TaskSchedulingService } from '../task-scheduling.service';
 import { WorkContextService } from '../../work-context/work-context.service';
 import { TaskComponent } from './task.component';
+import { TaskTitleComponent } from '../../../ui/task-title/task-title.component';
 import { NestedTaskService } from '../nested-task.service';
 import { SnackService } from '../../../core/snack/snack.service';
 import { TranslateService } from '@ngx-translate/core';
@@ -42,6 +44,7 @@ import { AddSubtaskInputService } from '../add-subtask-input/add-subtask-input.s
 import { TaskDuplicateService } from '../task-duplicate.service';
 import { getSubTasksTotalTimeSpent } from '../pipes/sub-task-total-time-spent.pipe';
 import { TaskMultiSelectService } from '../task-multi-select.service';
+import { DialogTimeEstimateComponent } from '../dialog-time-estimate/dialog-time-estimate.component';
 
 describe('TaskComponent shortcut handling', () => {
   let fixture: import('@angular/core/testing').ComponentFixture<TaskComponent>;
@@ -56,6 +59,7 @@ describe('TaskComponent shortcut handling', () => {
   let activeWorkContext$: BehaviorSubject<{ isEnableBacklog: boolean }>;
   const nestedChildrenById = signal<Record<string, TaskWithSubTasks[]>>({});
   const nestedTargetById = signal<Record<string, string>>({});
+  const tasksCfg = signal<TasksConfig | undefined>(undefined);
 
   const createSubTask = (title: string): TaskWithSubTasks =>
     ({
@@ -82,6 +86,7 @@ describe('TaskComponent shortcut handling', () => {
     }) as TaskWithSubTasks;
 
   beforeEach(async () => {
+    tasksCfg.set(undefined);
     // Default to a project context that has a backlog; the move-to-backlog specs
     // flip this to cover Today and tag views.
     activeWorkContext$ = new BehaviorSubject<{ isEnableBacklog: boolean }>({
@@ -191,6 +196,7 @@ describe('TaskComponent shortcut handling', () => {
           provide: GlobalConfigService,
           useValue: jasmine.createSpyObj('GlobalConfigService', ['cfg'], {
             cfg: () => ({ keyboard: {}, tasks: {}, reminder: {} }),
+            tasks: tasksCfg,
           }),
         },
         {
@@ -515,13 +521,14 @@ describe('TaskComponent shortcut handling', () => {
   it('does NOT delete on Escape for existing subtask with cleared title', () => {
     fixture.componentRef.setInput('task', createSubTask('Existing subtask'));
 
+    // The title editor reports a cleared title as the unchanged previous one.
     component.updateTaskTitleIfChanged({
-      newVal: '',
-      wasChanged: true,
+      newVal: 'Existing subtask',
+      wasChanged: false,
       submitTrigger: 'escape',
     });
 
-    expect(taskServiceSpy.update).toHaveBeenCalledWith('sub-1', { title: '' });
+    expect(taskServiceSpy.update).not.toHaveBeenCalled();
     expect(taskServiceSpy.remove).not.toHaveBeenCalled();
   });
 
@@ -1112,6 +1119,48 @@ describe('TaskComponent shortcut handling', () => {
     });
   });
 
+  describe('moveToRegularList — backlog task card action (#7494)', () => {
+    let projectService: jasmine.SpyObj<ProjectService>;
+
+    beforeEach(() => {
+      projectService = TestBed.inject(ProjectService) as jasmine.SpyObj<ProjectService>;
+      fixture.componentRef.setInput('task', createTopLevelTask('Move me'));
+      fixture.componentRef.setInput('isInSubTaskList', false);
+      fixture.componentRef.setInput('isBacklog', true);
+    });
+
+    it('shows the action for a top-level backlog task in a project', () => {
+      expect(component.isShowMoveToRegular()).toBeTrue();
+    });
+
+    it('calls the existing regular-list operation', () => {
+      component.moveToRegularList();
+
+      expect(projectService.moveTaskToTodayList).toHaveBeenCalledWith(
+        'top-1',
+        'project-1',
+      );
+    });
+
+    it('does not show or move tasks outside the backlog', () => {
+      fixture.componentRef.setInput('isBacklog', false);
+
+      expect(component.isShowMoveToRegular()).toBeFalse();
+      component.moveToRegularList();
+
+      expect(projectService.moveTaskToTodayList).not.toHaveBeenCalled();
+    });
+
+    it('does not show or move subtasks', () => {
+      fixture.componentRef.setInput('task', createSubTask('Subtask'));
+
+      expect(component.isShowMoveToRegular()).toBeFalse();
+      component.moveToRegularList();
+
+      expect(projectService.moveTaskToTodayList).not.toHaveBeenCalled();
+    });
+  });
+
   describe('detail panel toggle button (#9850)', () => {
     const setTask = (overrides: Partial<TaskWithSubTasks>): void => {
       fixture.componentRef.setInput('task', {
@@ -1223,6 +1272,102 @@ describe('TaskComponent shortcut handling', () => {
       false,
       row,
     );
+  });
+
+  describe('clicking the task with "open details on click" on', () => {
+    // The row's template is stubbed out here: build the clicked element.
+    const clickOn = (target: HTMLElement): MouseEvent => {
+      const event = new MouseEvent('click', { bubbles: true });
+      Object.defineProperty(event, 'target', { value: target });
+      return event;
+    };
+    const titleText = (): HTMLElement => {
+      const title = document.createElement('task-title');
+      const text = document.createElement('span');
+      title.appendChild(text);
+      return text;
+    };
+    const setTask = (overrides: Partial<TaskWithSubTasks>): void => {
+      fixture.componentRef.setInput('task', {
+        ...createTopLevelTask('Task'),
+        ...overrides,
+      });
+      fixture.detectChanges();
+    };
+
+    beforeEach(() => tasksCfg.set({ isOpenDetailsOnClick: true } as TasksConfig));
+
+    it('opens the notes from the title, as the details button does', () => {
+      setTask({ notes: 'some notes' });
+
+      component.titleBarClick(clickOn(titleText()));
+
+      expect(taskServiceSpy.setSelectedId).toHaveBeenCalledWith(
+        'top-1',
+        TaskDetailTargetPanel.Notes,
+      );
+    });
+
+    it('keeps the panel open when the open task is clicked again', () => {
+      setTask({ notes: 'some notes' });
+      (taskServiceSpy.selectedTaskId as unknown as WritableSignal<string | null>).set(
+        'top-1',
+      );
+
+      component.titleBarClick(clickOn(titleText()));
+
+      expect(taskServiceSpy.setSelectedId).not.toHaveBeenCalled();
+    });
+
+    it('still closes the panel from the details button (X)', () => {
+      setTask({ notes: 'some notes' });
+      (taskServiceSpy.selectedTaskId as unknown as WritableSignal<string | null>).set(
+        'top-1',
+      );
+
+      component.onToggleDetailPanelBtnClick();
+
+      expect(taskServiceSpy.setSelectedId).toHaveBeenCalledWith(null);
+    });
+
+    it('opens the default panel from the empty part of the row', () => {
+      setTask({});
+
+      component.titleBarClick(clickOn(document.createElement('div')));
+
+      expect(taskServiceSpy.setSelectedId).toHaveBeenCalledWith(
+        'top-1',
+        TaskDetailTargetPanel.Default,
+      );
+    });
+
+    it('leaves clicks on a title being edited to the title', () => {
+      setTask({ notes: 'some notes' });
+      spyOn(component, 'taskTitleEditEl').and.returnValue({
+        isEditing: () => true,
+      } as TaskTitleComponent);
+
+      component.titleBarClick(clickOn(titleText()));
+
+      expect(taskServiceSpy.setSelectedId).not.toHaveBeenCalled();
+    });
+
+    it('leaves clicks on an empty title to the title, which edits it', () => {
+      setTask({ title: '' });
+
+      component.titleBarClick(clickOn(titleText()));
+
+      expect(taskServiceSpy.setSelectedId).not.toHaveBeenCalled();
+    });
+
+    it('leaves clicks on the title to the title when the setting is off', () => {
+      tasksCfg.set({ isOpenDetailsOnClick: false } as TasksConfig);
+      setTask({ notes: 'some notes' });
+
+      component.titleBarClick(clickOn(titleText()));
+
+      expect(taskServiceSpy.setSelectedId).not.toHaveBeenCalled();
+    });
   });
 
   describe('inside a view (VIEW_TASK_LIST)', () => {
@@ -1429,6 +1574,23 @@ describe('TaskComponent shortcut handling', () => {
         data: { task: unknown };
       };
       expect(config.data.task).toBe(nestedChild);
+    });
+
+    it('opens the time editor from the tracking button context menu', () => {
+      nestedChildrenById.set({});
+      fixture.componentRef.setInput('task', nestedChild);
+      const matDialog = TestBed.inject(MatDialog) as jasmine.SpyObj<MatDialog>;
+      matDialog.open.and.returnValue({ afterClosed: () => of() } as never);
+      const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+
+      component.openTimeEditorFromTrackingButton(event);
+
+      expect(event.defaultPrevented).toBeTrue();
+      expect(event.cancelBubble).toBeTrue();
+      expect(matDialog.open).toHaveBeenCalledOnceWith(DialogTimeEstimateComponent, {
+        data: { task: nestedChild },
+        delayFocusTrap: false,
+      });
     });
 
     // Deleting a middle task leaves its nested children as plain subtasks (plan §14).

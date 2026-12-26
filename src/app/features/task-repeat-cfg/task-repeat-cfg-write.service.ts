@@ -24,6 +24,7 @@ import {
   getDeadlineOffsetDays,
   getTaskDeadlineDay,
 } from './store/get-repeat-deadline-day.util';
+import { getLogicalDayOfTimestamp } from './store/get-repeat-due-with-time.util';
 import {
   DEFAULT_TASK_REPEAT_CFG,
   RepeatCycleOption,
@@ -61,9 +62,12 @@ interface CfgFlagFields {
   repeatUntilDay?: string | null;
 }
 
-type UpdateRepeatCfgFields = ScheduleFields & CfgFlagFields;
+interface UpdateRepeatCfgFields extends ScheduleFields, CfgFlagFields {
+  title?: string;
+  notes?: string;
+}
 
-interface CreateRepeatCfgFields extends UpdateRepeatCfgFields {
+interface CreateRepeatCfgFields extends ScheduleFields, CfgFlagFields {
   taskId: string;
 }
 
@@ -102,7 +106,7 @@ const EMPTY_WEEKDAYS = {
   saturday: false,
   sunday: false,
 } as const;
-const UPDATE_KEYS: ReadonlySet<string> = new Set([
+const CFG_KEYS = [
   'quickSetting',
   'startDate',
   'repeatCycle',
@@ -112,8 +116,10 @@ const UPDATE_KEYS: ReadonlySet<string> = new Set([
   'isPaused',
   'skipOverdue',
   'repeatUntilDay',
-]);
-const CREATE_KEYS: ReadonlySet<string> = new Set([...UPDATE_KEYS, 'taskId']);
+] as const;
+const UPDATE_KEYS: ReadonlySet<string> = new Set([...CFG_KEYS, 'title', 'notes']);
+const SCHEDULE_KEYS: ReadonlySet<string> = new Set(CFG_KEYS);
+const CREATE_KEYS: ReadonlySet<string> = new Set([...CFG_KEYS, 'taskId']);
 
 /** The repeat dialog's limits for "repeat every". */
 const MAX_REPEAT_EVERY = 1000;
@@ -267,14 +273,24 @@ export class TaskRepeatCfgWriteService {
     return { ok: true, value: await this.getCfg(cfgId) };
   }
 
-  async update(cfgId: string, fields: unknown): Promise<TaskRepeatCfgWriteResult> {
-    const parsed = parseFields(fields, UPDATE_KEYS, (f) =>
+  async update(
+    cfgId: string,
+    fields: unknown,
+    options?: { allowContent: boolean },
+  ): Promise<TaskRepeatCfgWriteResult> {
+    // Only the local REST route supports editing future instances' text.
+    const keys = options?.allowContent ? UPDATE_KEYS : SCHEDULE_KEYS;
+    const parsed = parseFields(fields, keys, (f) =>
       typia.validate<UpdateRepeatCfgFields>(f),
     );
     if (!parsed.ok) {
       return parsed;
     }
-    const { isPaused, skipOverdue, repeatUntilDay, ...schedule } = parsed.value;
+    const { isPaused, skipOverdue, repeatUntilDay, title, notes, ...schedule } =
+      parsed.value;
+    if (title !== undefined && !title.trim()) {
+      return invalid('title must be a non-empty string');
+    }
 
     const cfg = await this.getCfg(cfgId);
     if (!cfg) {
@@ -318,6 +334,10 @@ export class TaskRepeatCfgWriteService {
         ? { isPaused, resumeOnDay: undefined }
         : {}),
       ...(skipOverdue !== undefined ? { skipOverdue } : {}),
+      ...(options?.allowContent && title !== undefined ? { title: title.trim() } : {}),
+      ...(options?.allowContent && notes !== undefined
+        ? { notes: notes || undefined }
+        : {}),
     };
 
     // Only the fields that really change: the reschedule effect reacts to
@@ -337,10 +357,8 @@ export class TaskRepeatCfgWriteService {
       changes.resumeOnDay = final.resumeOnDay;
     }
     if (Object.keys(changes).length > 0) {
-      // `false`, as the dialog passes for these fields: it only asks to
-      // update all instances (in a confirmation dialog) when title, notes,
-      // tags, priority, estimate, time or reminder change, which are not
-      // accepted here.
+      // Only future instances inherit edited text. Updating existing tasks
+      // would require the repeat dialog's separate confirmation.
       this._taskRepeatCfgService.updateTaskRepeatCfg(cfgId, changes, false);
     }
     return { ok: true, value: await this.getCfg(cfgId) };
@@ -368,7 +386,7 @@ export class TaskRepeatCfgWriteService {
       task.dueDay ??
       (task.dueWithTime
         ? // the logical day, so a late-night time keeps its night (#3378)
-          getDbDateStr(task.dueWithTime - startOfNextDayDiffMs)
+          getLogicalDayOfTimestamp(task.dueWithTime, startOfNextDayDiffMs)
         : this._dateService.todayStr());
     return {
       ...DEFAULT_TASK_REPEAT_CFG,

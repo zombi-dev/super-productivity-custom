@@ -98,6 +98,11 @@ describe('HistoryComponent', () => {
         provideMockStore({
           selectors: [
             { selector: selectTaskEntities, value: {} },
+            // Pinned: the fallback is the host browser language (#12869).
+            {
+              selector: selectLocalizationConfig,
+              value: { dateTimeLocale: DateTimeLocales.en_us } as LocalizationConfig,
+            },
             {
               selector: selectAllProjectColorsAndTitles,
               value: [],
@@ -445,6 +450,28 @@ describe('HistoryComponent', () => {
         .querySelector('.task-summary-table td.worked .value-wrapper')
         ?.textContent?.trim(),
     ).toBe('1h 30m');
+  });
+
+  it('shows whether each task in a day is completed', () => {
+    showTasks([
+      createTaskForDate('2026-01-05', 60000, true, 'Completed task'),
+      createTaskForDate('2026-01-05', 60000, false, 'Incomplete task'),
+    ]);
+    const el: HTMLElement = fixture.nativeElement;
+    el.querySelector<HTMLButtonElement>('.day-toggle')?.click();
+    fixture.detectChanges();
+
+    const statuses = [...el.querySelectorAll<HTMLElement>('.task-completion-status')].map(
+      (status) => ({
+        icon: status.querySelector('mat-icon')?.textContent?.trim(),
+        label: status.getAttribute('aria-label'),
+      }),
+    );
+
+    expect(statuses).toEqual([
+      { icon: 'check_box', label: 'F.WORKLOG.CMP.TASK_COMPLETED' },
+      { icon: 'check_box_outline_blank', label: 'F.WORKLOG.CMP.TASK_NOT_COMPLETED' },
+    ]);
   });
 
   it('does not open an export for an empty worklog', () => {

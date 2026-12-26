@@ -26,6 +26,7 @@ import { SnackService } from '../../core/snack/snack.service';
 import { GlobalConfigService } from '../../features/config/global-config.service';
 import { KeyboardConfig, keyboardConfigOrEmpty } from '@sp/keyboard-config';
 import { MatMenuModule } from '@angular/material/menu';
+import { MatDivider } from '@angular/material/divider';
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
@@ -68,6 +69,7 @@ const ACTION_ROW_REVEAL_PIN_MS = 400;
   imports: [
     MatIconButton,
     MatMenuModule,
+    MatDivider,
     MatIcon,
     MatTooltip,
     TranslatePipe,

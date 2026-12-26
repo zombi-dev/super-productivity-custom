@@ -20,6 +20,7 @@ import { TagService } from '../../tag/tag.service';
 import { GlobalConfigService } from '../../config/global-config.service';
 import { AddTaskBarIssueSearchService } from './add-task-bar-issue-search.service';
 import { AddTaskBarParserService } from './add-task-bar-parser.service';
+import { AddTaskBarChoicesService } from './add-task-bar-choices.service';
 import { SnackService } from '../../../core/snack/snack.service';
 import { WorkContextType } from '../../work-context/work-context.model';
 import { Project } from '../../project/project.model';
@@ -814,7 +815,7 @@ describe('AddTaskBarComponent', () => {
       expect(component.stateService.state().priority).toBe(3);
 
       // The chip's clear action (x).
-      component.actionsComponent()!.clearPriority();
+      fixture.debugElement.injector.get(AddTaskBarChoicesService).clear('priority');
       expect(component.stateService.state().priority).toBeNull();
       expect(component.isHiddenInView()).toBeTrue();
 
@@ -897,7 +898,10 @@ describe('AddTaskBarComponent', () => {
 
       component.stateService.updateInputTxt('Second task');
       component.stateService.updateCleanText('Second task');
-      component.actionsComponent()!.selectPriority(2);
+      fixture.debugElement.injector
+        .get(AddTaskBarChoicesService)
+        .getPriorities()
+        .find((choice) => choice.priority === 2)!.pick!();
       expect(component.stateService.state().priority).toBe(2);
       await component.addTask();
 
@@ -1004,6 +1008,29 @@ describe('AddTaskBarComponent', () => {
         const taskData = mockTaskService.add.calls.mostRecent()
           .args[2] as Partial<TaskCopy>;
         expect(taskData.priority).toBe(3);
+      });
+
+      it('creates a completed task from the ^d marker', async () => {
+        component.stateService.updateInputTxt('Fix login ^d');
+        fixture.detectChanges();
+
+        await component.addTask();
+
+        expect(addedTitles()).toEqual(['Fix login']);
+        const taskData = mockTaskService.add.calls.mostRecent()
+          .args[2] as Partial<TaskCopy>;
+        expect(taskData.isDone).toBe(true);
+        expect(taskData.doneOn).toEqual(jasmine.any(Number));
+        expect(component.stateService.state().isDone).toBe(false);
+      });
+
+      it('does not add a task when the completion marker is the whole title', async () => {
+        component.stateService.updateInputTxt('^d');
+        fixture.detectChanges();
+
+        await component.addTask();
+
+        expect(mockTaskService.add).not.toHaveBeenCalled();
       });
 
       it('creates one task when Enter is pressed twice', async () => {
@@ -1123,6 +1150,53 @@ describe('AddTaskBarComponent', () => {
       const secondCall = mockTaskService.add.calls.mostRecent();
       const secondTaskData = secondCall.args[2] as Partial<TaskCopy>;
       expect(secondTaskData.tagIds).toEqual(['tag-1']);
+    });
+
+    // #11917: cancelling the new-tag prompt must not save the task with the
+    // rest of what was typed (a schedule moved it out of view); the input stays.
+    describe('new tag prompt', () => {
+      let addTagSpy: jasmine.Spy;
+
+      beforeEach(() => {
+        addTagSpy = jasmine.createSpy('addTag').and.returnValue('tag-new');
+        (mockTagService as unknown as { addTag: jasmine.Spy }).addTag = addTagSpy;
+        mockTaskService.add.and.returnValue('task-1');
+        const cfg: ShortSyntaxConfig = {
+          isEnableProject: true,
+          isEnableDue: true,
+          isEnableTag: true,
+        };
+        (mockGlobalConfigService.shortSyntax$ as BehaviorSubject<ShortSyntaxConfig>).next(
+          cfg,
+        );
+        mockShortSyntax.set(cfg);
+        component.stateService.updateInputTxt('Call Bob #wrok 16:00');
+      });
+
+      it('keeps the input and adds nothing when the prompt is cancelled', async () => {
+        mockMatDialog.open.and.returnValue({
+          afterClosed: () => of(false),
+        } as ReturnType<MatDialog['open']>);
+
+        await component.addTask();
+
+        expect(mockTaskService.add).not.toHaveBeenCalled();
+        expect(addTagSpy).not.toHaveBeenCalled();
+        expect(component.stateService.inputTxt()).toBe('Call Bob #wrok 16:00');
+      });
+
+      it('creates the tag and adds the task when the prompt is confirmed', async () => {
+        mockMatDialog.open.and.returnValue({
+          afterClosed: () => of(true),
+        } as ReturnType<MatDialog['open']>);
+
+        await component.addTask();
+
+        expect(addTagSpy).toHaveBeenCalledWith({ title: 'wrok' });
+        const taskData = mockTaskService.add.calls.mostRecent()
+          .args[2] as Partial<TaskCopy>;
+        expect(taskData.tagIds).toContain('tag-new');
+      });
     });
 
     it('should pass a syntax-parsed priority to the new task and reset it after', async () => {

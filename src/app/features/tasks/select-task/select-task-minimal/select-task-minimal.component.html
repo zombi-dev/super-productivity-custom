@@ -24,4 +24,10 @@
       {{ task.title }}
     </mat-option>
   }
+  @if (!isMentionListShown() && tasks?.length) {
+    @let title = getValue();
+    <mat-option [value]="title"
+      >{{ T.MH.ADD_NEW_TASK | translate }}: {{ title }}</mat-option
+    >
+  }
 </mat-autocomplete>

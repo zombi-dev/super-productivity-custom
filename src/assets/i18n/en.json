@@ -482,12 +482,17 @@
         "ISSUES_STR": "issues"
       },
       "DEFAULT_NOTE_LABEL": "Default note for imported tasks",
+      "DEFAULT_TASK_PRIORITY_LABEL": "Default priority for imported tasks",
       "DEFAULT_PROJECT_DESCRIPTION": "Project assigned to tasks created from issues.",
       "DEFAULT_PROJECT_LABEL": "Default Super Productivity Project",
       "DEFAULT_TAGS_LABEL": "Default tags for imported tasks",
       "FORM": {
         "AUTO_ADD_TO_BACKLOG": "Auto import to default project (requires a default project)",
         "AUTO_POLL": "Poll imported for changes and notify",
+        "DEFAULT_SCHEDULE": "Default schedule for imported tasks without a due date",
+        "DEFAULT_SCHEDULE_DESCRIPTION": "Choose whether undated imports are planned for Today or left unscheduled.",
+        "DEFAULT_SCHEDULE_TODAY": "Today",
+        "DEFAULT_SCHEDULE_UNSCHEDULED": "Leave unscheduled",
         "POLLING_MODE": "Polling trigger",
         "POLLING_MODE_DESCRIPTION": "When to poll: only while the relevant project or tag is open, or always in the background",
         "POLLING_MODE_WHEN_PROJECT_OPEN": "When context is open",
@@ -556,7 +561,7 @@
         "AUTO_CREATE_ISSUES": "Auto-create issues for new tasks",
         "AUTO_CREATE_ISSUES_DESCRIPTION": "Automatically creates an issue when you add a new top-level task to the default project. Requires a default project to be set.",
         "AUTO_CREATE_TAGS": "Auto-create tags for synced labels",
-        "AUTO_CREATE_TAGS_DESCRIPTION": "Automatically creates local tags when unknown labels are pulled from the remote provider.",
+        "AUTO_CREATE_TAGS_DESCRIPTION": "Automatically creates local tags when unknown labels are pulled from the remote provider. Enabling Pull does not backfill already-linked tasks; labels are pulled on the next remote label change. Tasks linked before their integration supported label import can pull labels after any remote issue update. Pulling labels replaces the task's tags, including manually added tags.",
         "BOTH": "Both (bidirectional)",
         "DEADLINE_DAY": "Deadline Day",
         "DEADLINE_WITH_TIME": "Deadline Date/Time",
@@ -896,6 +901,7 @@
       },
       "DAY_LOAD": "Planned: {{planned}} / Available: {{available}}",
       "EDIT_REPEATED_TASK": "Edit recurring task \"{{taskName}}\"",
+      "JUMP_TO_DATE": "Jump to date",
       "NO_TASKS": "No tasks",
       "PLANNED_LOAD": "Planned: {{planned}}",
       "PLAN_VIEW": {
@@ -1185,10 +1191,6 @@
         "COUNTDOWN_COMPLETE": "Countdown finished!",
         "COUNTDOWN_FALLBACK_TITLE": "Habit Countdown"
       },
-      "N": {
-        "COUNTDOWN_COMPLETE": "Countdown finished!",
-        "COUNTDOWN_FALLBACK_TITLE": "Habit Countdown"
-      },
       "S": {
         "GOAL_REACHED_1": "You reached your goal for today!",
         "GOAL_REACHED_2": "Current streak duration: "
@@ -1265,7 +1267,7 @@
         "CHANGE_PW_AND_DECRYPT": "Unlock",
         "P1": "This device could not decrypt your synced tasks. The password may be mistyped or may have been changed on another device, so first re-enter the password you use on your other devices. If the right password still fails, the synced data may be damaged: write to contact@super-productivity.com before you start over.",
         "P2_FORGOT_PW": "<strong>Forgot it?</strong> On a device that still syncs, open the sync settings and choose Change Password. Then enter the new password here.",
-        "P3_START_OVER": "If you cannot recover the password, leave the sync server as it is \u2014 your data there stays intact. To erase it and start over from this device, close this window and use <strong>Force Overwrite</strong> in Settings \u2192 Sync & Backup \u2192 Sync.",
+        "P3_START_OVER": "If you cannot recover the password, leave the sync server as it is — your data there stays intact. To erase it and start over from this device, close this window and use <strong>Force Overwrite</strong> in Settings → Sync & Backup → Sync.",
         "PASSWORD": "Encryption password",
         "TITLE": "Can't unlock your tasks"
       },
@@ -1310,7 +1312,7 @@
         "REPLACE_ACCOUNT_HINT": "Your account and your other devices lose their tasks and get this device's tasks.",
         "TITLE": "This device already has data",
         "USE_ACCOUNT": "Use my account's tasks",
-        "USE_ACCOUNT_HINT": "This device's tasks are saved as a backup first, in Settings \u2192 Sync & Backup.",
+        "USE_ACCOUNT_HINT": "This device's tasks are saved as a backup first, in Settings → Sync & Backup.",
         "WARN_REMOVE_DEVICE_TASKS": "<strong>This removes {{count}} tasks from this device</strong> and keeps your account's tasks. That's a lot: did you mean to keep this device's tasks? They are saved as a backup first.",
         "WARN_REPLACE_ACCOUNT": "<strong>This removes all tasks from your account and from every other device</strong> and keeps only this device's tasks. Each other device saves its own tasks as a backup before it replaces them."
       },
@@ -1328,8 +1330,8 @@
         "TITLE": "Replace Local Data?"
       },
       "D_NOTHING_TO_UPLOAD": {
-        "MESSAGE": "Nothing was changed \u2014 the data on your sync server is still there.\n\nThis device has never finished a sync, so it holds no copy of your data that the app can see. Overwriting would have replaced everything on the server with an empty device, and that cannot be undone.\n\nTry your encryption password here again \u2014 an older password often works. If you cannot remember it, leave this device and the server exactly as they are and report the problem rather than overwriting; your history is still on the server.\n\nIf you do want to erase the sync server and start over, close this window and use Force Overwrite in Settings \u2192 Sync & Backup \u2192 Sync.",
-        "MESSAGE_CHANGE_PW": "Nothing was changed \u2014 the data on your sync server is still there.\n\nChanging the encryption password re-uploads this device's data and replaces what is on the server. This device has never finished a sync, so it holds no copy of your data that the app can see, and the server copy would be lost.\n\nChange the password from a device that already has your data and has synced successfully.",
+        "MESSAGE": "Nothing was changed — the data on your sync server is still there.\n\nThis device has never finished a sync, so it holds no copy of your data that the app can see. Overwriting would have replaced everything on the server with an empty device, and that cannot be undone.\n\nTry your encryption password here again — an older password often works. If you cannot remember it, leave this device and the server exactly as they are and report the problem rather than overwriting; your history is still on the server.\n\nIf you do want to erase the sync server and start over, close this window and use Force Overwrite in Settings → Sync & Backup → Sync.",
+        "MESSAGE_CHANGE_PW": "Nothing was changed — the data on your sync server is still there.\n\nChanging the encryption password re-uploads this device's data and replaces what is on the server. This device has never finished a sync, so it holds no copy of your data that the app can see, and the server copy would be lost.\n\nChange the password from a device that already has your data and has synced successfully.",
         "TITLE": "Your synced data was not touched"
       },
       "D_PERMISSION": {
@@ -1624,9 +1626,9 @@
           "L_CONFIRM_PASSWORD": "Confirm Password",
           "L_ENABLE_E2E_ENCRYPTION": "Enable end-to-end encryption",
           "L_ENABLE_TRACKING_PRESENCE": "Show live tracking on other devices (experimental)",
-          "TRACKING_PRESENCE_DESCRIPTION": "Mirrors which task this account is currently tracking to your other connected devices and lets you stop it from there. Display only \u2014 never persisted on the server, though it is briefly relayed in server memory (opaque to the server when end-to-end encryption is on).",
+          "TRACKING_PRESENCE_DESCRIPTION": "Mirrors which task this account is currently tracking to your other connected devices and lets you stop it from there. Display only — never persisted on the server, though it is briefly relayed in server memory (opaque to the server when end-to-end encryption is on).",
           "L_PRESENCE_DEVICE_NAME": "Name of this device on other devices",
-          "PRESENCE_DEVICE_NAME_DESCRIPTION": "Shown in the live tracking chip on your other devices, e.g. \u201cWork laptop\u201d, so two desktops can be told apart. Sent along with the tracking state (encrypted when sync encryption is on). Leave empty to use the platform name shown as placeholder.",
+          "PRESENCE_DEVICE_NAME_DESCRIPTION": "Shown in the live tracking chip on your other devices, e.g. “Work laptop”, so two desktops can be told apart. Sent along with the tracking state (encrypted when sync encryption is on). Leave empty to use the platform name shown as placeholder.",
           "L_NEW_PASSWORD": "New Encryption Password",
           "L_REMOVE_ENCRYPTION": "Or Remove Encryption",
           "L_SERVER_URL": "Server URL",
@@ -1855,7 +1857,8 @@
       },
       "TOOLTIP_CREATE": "Create tag folder",
       "ADD_SUBFOLDER": "Add subfolder",
-      "ADD_TAG": "Add tag"
+      "ADD_TAG": "Add tag",
+      "SHOW_ALL_TAGS": "Show all tags"
     },
     "TASK": {
       "ADD_TASK_BAR": {
@@ -1949,6 +1952,7 @@
         "DUPLICATE": "Duplicate",
         "EDIT_DEADLINE": "Edit deadline",
         "EDIT_SCHEDULED": "Reschedule",
+        "EDIT_TRACKED_TIME": "Right-click to edit tracked time",
         "ESTIMATE": "Estimate",
         "FOCUS_SESSION": "Start focus session",
         "INDENT": "Nest under the task above",
@@ -2223,6 +2227,7 @@
         "INPUT_TOO_LONG_VIA_APP_URI": "Task title or notes too long",
         "INDENT_DEPTH": "Tasks nest up to three levels",
         "INDENT_FIRST": "There is no subtask above to nest under",
+        "INVALID_DUE_DAY_VIA_APP_URI": "Invalid dueDay — task \"{{title}}\" was not added",
         "MOVED_TO_ARCHIVE": "Moved {{nr}} tasks to archive",
         "MOVED_TO_PROJECT": "Moved task \"{{taskTitle}}\" to project \"{{projectTitle}}\"",
         "NOT_FOUND_VIA_APP_URI": "No matching task found for \"{{title}}\"",
@@ -2626,6 +2631,8 @@
         "NO_TIME_RECORDED": "No time recorded yet. Start the timer on a task, or add time to a task manually.",
         "REPEATING_TASK": "Recurring task",
         "RESTORE_TASK_FROM_ARCHIVE": "Restore task from archive",
+        "TASK_COMPLETED": "Completed",
+        "TASK_NOT_COMPLETED": "Not completed",
         "TASKS_NR": "{{nr}} tasks",
         "TASKS_ONE": "1 task",
         "TOTAL_TIME": "Time spent total:",
@@ -2902,6 +2909,7 @@
       "L_FOCUS_MODE_SOUND_VOLUME": "Ambient sound volume (% of main volume)",
       "L_MANUAL_BREAK_START": "Enable Pomodoro overtime (keep timer running until manually ended)",
       "L_PAUSE_TRACKING_DURING_BREAK": "Pause task tracking during breaks",
+      "L_PREPARATION_DURATION": "Preparation screen duration (seconds)",
       "L_SHOW_PREPARATION_SCREEN": "Show preparation screen before each session (rocket countdown)",
       "L_OPEN_OVERLAY_ON_SESSION_START": "Open focus mode overlay when starting focus sessions",
       "TITLE": "Focus Mode"
@@ -2942,6 +2950,19 @@
       "COLUMN_ACTION": "Action",
       "COLUMN_SHORTCUT": "Shortcut",
       "EXPAND_SUB_TASKS": "Expand subtasks",
+      "FIXED_ADD_BAR_NOTE": "Add task bar: add a note",
+      "FIXED_ADD_BAR_OPTIONS": "Add task bar: toggle search, note, add to top/bottom, project, schedule, tags, estimate, repeat, deadline",
+      "FIXED_ADD_SUB_TASK": "Add subtask to the focused task",
+      "FIXED_COPY_AS_CHECKLIST": "Copy focused task and subtasks as a checklist",
+      "FIXED_EDIT_TITLE": "Edit the focused task's title",
+      "FIXED_ESCAPE": "Clear selection / leave focus",
+      "FIXED_EXTEND_SELECTION": "Extend task selection",
+      "FIXED_NAVIGATE_LEFT_RIGHT": "Collapse/expand subtasks or a group, open/close task details, move between planner days",
+      "FIXED_NAVIGATE_UP_DOWN": "Move focus to the previous/next task",
+      "FIXED_PLANNER_MOVE_DAY": "Planner: move task to previous/next day",
+      "FIXED_SELECT_ALL": "Select all tasks in the list",
+      "FIXED_SHORTCUTS": "Fixed shortcuts (cannot be changed)",
+      "FIXED_TOGGLE_ALL_GROUPS": "Collapse/expand all groups",
       "GLOBAL_ADD_NOTE": "Add new note",
       "GLOBAL_ADD_TASK": "Add new task",
       "GLOBAL_SHOW_HIDE": "Show/hide Super Productivity",
@@ -2949,6 +2970,7 @@
       "GLOBAL_TOGGLE_TASK_WIDGET": "Show/hide task widget",
       "GO_TO_DAILY_AGENDA": "Go to agenda",
       "GO_TO_FOCUS_MODE": "Enter focus mode",
+      "GO_TO_INBOX": "Go to Inbox",
       "GO_TO_SCHEDULE": "Go to Today",
       "GO_TO_SCHEDULED_VIEW": "Go to Schedule",
       "GO_TO_PLANNER": "Go to Planner",
@@ -3046,6 +3068,7 @@
       "TIME_LOCALE_IT_IT": "Italian: 24-hour, DD/MM/YYYY",
       "TIME_LOCALE_JA_JP": "Japanese: 24-hour, YYYY/MM/DD",
       "TIME_LOCALE_KO_KR": "Korean: 12-hour AM/PM, YYYY. MM. DD",
+      "TIME_LOCALE_NL_NL": "Dutch: 24-hour, DD-MM-YYYY",
       "TIME_LOCALE_PL_PL": "Polish: 24-hour, DD.MM.YYYY",
       "TIME_LOCALE_PT_BR": "Portuguese (Brazil): 24-hour, DD/MM/YYYY",
       "TIME_LOCALE_RO_MD": "Romanian (Moldova): 24-hour, DD.MM.YYYY",
@@ -3081,6 +3104,7 @@
       "IS_DISABLE_ANIMATIONS": "Disable all animations",
       "IS_DISABLE_CELEBRATION": "Disable celebration in daily summary",
       "IS_HIDE_NAV_TASK_COUNT": "Hide task count badges in the sidebar",
+      "IS_KEEP_COMPLETED_IN_PLACE": "Keep completed tasks in place",
       "IS_LOCAL_REST_API_ENABLED": "Enable local REST API (desktop only)",
       "IS_LOCAL_REST_API_ENABLED_HINT": "Allows local scripts to control the running app via http://127.0.0.1:3876. Requests require the access token shown below; keep it private and regenerate it if it may have been exposed. Any application running as you on this computer can read the token and modify your tasks. This setting applies to this computer only and is not synced.",
       "LOCAL_REST_API_TOKEN": "Access Token",
@@ -3224,6 +3248,7 @@
       "IS_AUTO_MARK_PARENT_AS_DONE": "Automatically mark parent task as completed when all subtasks are completed",
       "IS_CONFIRM_BEFORE_DELETE": "Confirm before deleting tasks",
       "IS_MARKDOWN_FORMATTING_IN_NOTES_ENABLED": "Enable Markdown formatting in task notes",
+      "IS_OPEN_DETAILS_ON_CLICK": "Clicking a task in a list opens its details instead of editing its title",
       "IS_TRAY_SHOW_CURRENT": "Show current task in the tray / status menu (macOS/Windows only)",
       "NOTES_TEMPLATE": "Task description template",
       "PRIORITY_ICON_PRESET": "Priority icons",
@@ -3425,6 +3450,7 @@
     },
     "TOUR": {
       "ADD_SUBTASK": "Break it down: right-click the task and pick {{subtaskIcon}} <b>Add subtask</b>",
+      "BACK": "‹ Back",
       "COUNTER": "{{nr}} of {{total}}",
       "NEXT": "Next ›",
       "ORGANIZE": "Make a <b>project</b> of your own to group tasks, or a <b>tag</b> to label them. Create one with +",

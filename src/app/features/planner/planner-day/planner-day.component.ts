@@ -5,6 +5,7 @@ import {
   HostBinding,
   inject,
   Input,
+  output,
 } from '@angular/core';
 import { T } from '../../../t.const';
 import { TaskMultiSelectService } from '../../tasks/task-multi-select.service';
@@ -54,6 +55,7 @@ import { safeFormatDate } from '../../../util/safe-format-date';
 import { TaskMultiDragService } from '../../tasks/task-multi-drag.service';
 import { TaskGroupDragPreviewComponent } from '../../tasks/task-group-drag-preview/task-group-drag-preview.component';
 import { PlannerGroupDropService } from '../planner-group-drop.service';
+import { PlannerDateJumpComponent } from '../planner-date-jump/planner-date-jump.component';
 
 @Component({
   selector: 'planner-day',
@@ -61,6 +63,7 @@ import { PlannerGroupDropService } from '../planner-group-drop.service';
   styleUrl: './planner-day.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PlannerDateJumpComponent,
     MatIcon,
     CdkDropList,
     PlannerTaskComponent,
@@ -99,6 +102,7 @@ export class PlannerDayComponent {
   //  This input is used in a control flow expression (e.g. `@if` or `*ngIf`)
   //  and migrating would break narrowing currently.
   @Input() day!: PlannerDay;
+  readonly dateSelected = output<string>();
 
   @HostBinding('attr.data-day') get dataDayAttr(): string | undefined {
     return this.day?.dayDate;

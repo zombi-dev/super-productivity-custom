@@ -92,7 +92,7 @@ describe('HabitTrackerComponent', () => {
       fixture.componentRef.setInput('simpleCounters', [{ ...mockCounter, ...changes }]);
       fixture.detectChanges();
       const host = fixture.nativeElement as HTMLElement;
-      host.querySelectorAll<HTMLButtonElement>('[role=radio]')[1].click();
+      host.querySelector<HTMLButtonElement>('.history-btn')!.click();
       fixture.detectChanges();
       return host;
     };
@@ -115,7 +115,7 @@ describe('HabitTrackerComponent', () => {
       expect(host.querySelector('heatmap .day-detail')).not.toBeNull();
       expect(host.querySelectorAll('heatmap-legend')).toHaveSize(1);
 
-      host.querySelector<HTMLButtonElement>('[role=radio]')!.click();
+      host.querySelector<HTMLButtonElement>('.weekly-btn')!.click();
       fixture.detectChanges();
       expect(host.querySelector('heatmap-legend')).toBeNull();
     });
@@ -142,7 +142,7 @@ describe('HabitTrackerComponent', () => {
       fixture.detectChanges();
       expect(host.querySelector('.day-detail')?.textContent).toContain('30s');
       expect(simpleCounterService.setCounterForDate).not.toHaveBeenCalled();
-      host.querySelector<HTMLButtonElement>('[role=radio]')!.click();
+      host.querySelector<HTMLButtonElement>('.weekly-btn')!.click();
       fixture.detectChanges();
       expect(component.dayOffset()).toBe(-7);
       expect(host.querySelector('.habit-grid')).not.toBeNull();
@@ -430,19 +430,20 @@ describe('HabitTrackerComponent', () => {
     }
   });
 
-  it('places the week navigation below the view switch at desktop widths', () => {
+  it('keeps history beside the week navigation at desktop widths', () => {
     const element = fixture.nativeElement as HTMLElement;
     element.style.width = '800px';
     document.body.appendChild(element);
 
     try {
       fixture.detectChanges();
-      const viewSwitch = element.querySelector<HTMLElement>('.view-switch')!;
+      const history = element.querySelector<HTMLElement>('.history-btn')!;
       const dateRange = element.querySelector<HTMLElement>('.range-label')!;
 
-      expect(dateRange.getBoundingClientRect().top).toBeGreaterThanOrEqual(
-        viewSwitch.getBoundingClientRect().bottom,
-      );
+      const date = dateRange.getBoundingClientRect();
+      const button = history.getBoundingClientRect();
+      expect(date.top).toBeLessThan(button.bottom);
+      expect(date.bottom).toBeGreaterThan(button.top);
     } finally {
       document.body.removeChild(element);
     }

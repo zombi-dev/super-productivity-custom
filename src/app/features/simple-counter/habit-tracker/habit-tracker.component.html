@@ -1,17 +1,5 @@
 <div class="habit-tracker-container">
   <div class="navigation-bar">
-    @if (simpleCounters().length || showHistory()) {
-      <div class="view-switch">
-        <segmented-button-group
-          appearance="pill"
-          size="md"
-          [options]="views"
-          [ariaLabel]="T.MH.HABITS | translate"
-          [selectedId]="showHistory() ? 'history' : 'weekly'"
-          (selectionChange)="showHistory.set($event === 'history')"
-        />
-      </div>
-    }
     @if (!showHistory()) {
       <div class="nav-controls">
         <button
@@ -42,10 +30,30 @@
         >
           {{ T.F.SIMPLE_COUNTER.HABIT_TRACKER.TODAY | translate }}
         </button>
+        @if (simpleCounters().length) {
+          <button
+            mat-icon-button
+            class="history-btn"
+            (click)="showHistory.set(true)"
+            [attr.aria-label]="T.MH.HISTORY | translate"
+            [matTooltip]="T.MH.HISTORY | translate"
+          >
+            <mat-icon>history</mat-icon>
+          </button>
+        }
       </div>
-    }
-    @if (showHistory() && simpleCounters().length) {
-      <heatmap-legend />
+    } @else {
+      <button
+        mat-button
+        class="weekly-btn"
+        (click)="showHistory.set(false)"
+      >
+        <mat-icon>calendar_view_week</mat-icon>
+        {{ T.F.SIMPLE_COUNTER.HABIT_TRACKER.WEEKLY | translate }}
+      </button>
+      @if (simpleCounters().length) {
+        <heatmap-legend />
+      }
     }
   </div>
 

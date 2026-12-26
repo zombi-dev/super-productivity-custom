@@ -266,8 +266,10 @@ const PROVIDER_BASE_FIELDS: Required<IssueProviderPluginType> = {
   isAutoAddToBacklog: true,
   isIntegratedAddTaskBar: true,
   pollingMode: 'always',
+  defaultSchedule: 'today',
   defaultTagIds: ['tag1'],
   defaultNote: 'changed',
+  defaultTaskPriority: 3,
   pluginId: 'changed-plugin',
   pluginConfig: { changed: true },
 };

@@ -65,10 +65,12 @@ test('resizing an overrun task keeps the length it was dropped at', async ({
   await page.mouse.move(x, startY + thirtyMinuteHeight - startBox.height, {
     steps: 10,
   });
+  await expect(event).toHaveCSS('grid-row-end', 'span 6');
   const droppedHeight = (await event.boundingBox())!.height;
   await page.mouse.up();
 
   // 30 minutes left: the estimate is the 75 minutes spent plus 30.
+  await expect(event).not.toHaveClass(/\bis-resizing\b/);
   await expect(event).toHaveCSS('grid-row-end', 'span 6');
   const height = (await event.boundingBox())!.height;
   expect(Math.abs(height - droppedHeight)).toBeLessThan(2);

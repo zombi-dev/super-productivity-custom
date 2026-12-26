@@ -44,6 +44,7 @@ import { isImeKeyEvent } from '../../util/is-ime-key-event';
     ['[class.is-focused]']: 'isFocused()',
     ['[class.is-editing]']: 'isEditing()',
     ['[class.is-readonly]']: 'readonly()',
+    ['[class.no-edit-on-click]']: '!isEditOnClick()',
   },
 })
 export class TaskTitleComponent implements OnDestroy {
@@ -57,6 +58,9 @@ export class TaskTitleComponent implements OnDestroy {
   // A separate issue row can show the key. Editing always uses the full title.
   readonly displayValue = input<string>();
   readonly readonly = input<boolean>(false); // When true, disables editing and only displays the value
+  // When false, a click does not start editing and reaches the host instead;
+  // focusInput() (keyboard) still edits.
+  readonly isEditOnClick = input<boolean>(true);
 
   // Reset value only if user is not currently editing (prevents overwriting edits during sync)
   @Input() set resetToLastExternalValueTrigger(value: unknown) {
@@ -143,8 +147,9 @@ export class TaskTitleComponent implements OnDestroy {
       return;
     }
 
-    // Don't enter edit mode if readonly or clicking the textarea (already editing)
-    if (this.readonly() || target?.tagName === 'TEXTAREA') {
+    // Don't enter edit mode if readonly, click-to-edit is off, or clicking the
+    // textarea (already editing)
+    if (this.readonly() || !this.isEditOnClick() || target?.tagName === 'TEXTAREA') {
       return;
     }
 
@@ -301,13 +306,15 @@ export class TaskTitleComponent implements OnDestroy {
   private _submit(blurEvent?: FocusEvent): void {
     const previousValue = this.lastExternalValue;
     const cleanVal = this._cleanValue(this.tmpValue());
+    // Saving a cleared title would lose it with no undo, so keep the last saved one.
+    const finalVal = cleanVal || previousValue || '';
     const submitTrigger = this._submitTrigger;
-    this.tmpValue.set(cleanVal);
-    this.lastExternalValue = cleanVal;
+    this.updateTmpValue(finalVal);
+    this.lastExternalValue = finalVal;
     this._submitTrigger = TaskTitleComponent._DEFAULT_SUBMIT_TRIGGER;
     this.valueEdited.emit({
-      newVal: cleanVal,
-      wasChanged: cleanVal !== previousValue,
+      newVal: finalVal,
+      wasChanged: finalVal !== previousValue,
       blurEvent,
       submitTrigger,
     });

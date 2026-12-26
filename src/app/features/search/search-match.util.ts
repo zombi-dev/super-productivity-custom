@@ -35,8 +35,9 @@ export const normalizeSearchText = (text: string): string => {
       }
       continue;
     }
-    base = char;
-    unaccented += char;
+    // A final sigma and the same letter inside a word must match (#12814).
+    base = char === 'ς' ? 'σ' : char;
+    unaccented += base;
   }
   return unaccented.normalize('NFC');
 };

@@ -40,7 +40,8 @@ import { ScheduleExternalDragService } from '../../features/schedule/schedule-we
 import { Log } from '../../core/log';
 import { TODAY_TAG } from '../../features/tag/tag.const';
 import { DragDropRegistry } from '@angular/cdk/drag-drop';
-import { CdkTrapFocus } from '@angular/cdk/a11y';
+import { CdkTrapFocus, FocusMonitor } from '@angular/cdk/a11y';
+import { isTouchActive } from '../../util/input-intent';
 import { WorkContextType } from '../../features/work-context/work-context.model';
 import { HISTORY_STATE } from '../../app.constants';
 import { SwipeDirective } from '../../ui/swipe-gesture/swipe.directive';
@@ -172,6 +173,7 @@ export class MagicSideNavComponent implements OnDestroy, AfterViewInit {
   // finger (#10820: "Create New Tag" opened instead).
   isOpeningMobileNav = signal(false);
   private _focusBeforeMobileNavOpen: HTMLElement | null = null;
+  private readonly _focusMonitor = inject(FocusMonitor);
 
   // Animate only for compactMode/fullMode toggle
   animateWidth = signal(false);
@@ -264,7 +266,12 @@ export class MagicSideNavComponent implements OnDestroy, AfterViewInit {
         if (active && this._elementRef.nativeElement.contains(active)) {
           // Blur first: with no focusable opener, focus would stay on a hidden row.
           active.blur();
-          previous?.focus();
+          if (previous && isTouchActive()) {
+            // Preserve touch origin so the opener doesn't stay highlighted.
+            this._focusMonitor.focusVia(previous, 'touch');
+          } else {
+            previous?.focus();
+          }
         }
       });
     });

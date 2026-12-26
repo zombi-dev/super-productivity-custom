@@ -167,7 +167,9 @@ export class TimeBlockSyncEffects {
             }
             // Only explicit day plans create new all-day blocks.
             return action.type === TaskSharedActions.addTask.type &&
-              task.dueDay && !task.repeatCfgId && !task.issueId
+              task.dueDay &&
+              !task.repeatCfgId &&
+              !task.issueId
               ? [{ taskId: task.id, operation: 'resync' }]
               : [];
           }
@@ -567,9 +569,9 @@ export class TimeBlockSyncEffects {
   }
 
   private _deleteEvent$(taskId: string, ctx: TimeBlockContext): Observable<unknown> {
-    return defer(() => ctx.definition.timeBlock!.deleteEvent(taskId, ctx.config, ctx.http)).pipe(
-      catchError((err) => this._handleError(err, ctx)),
-    );
+    return defer(() =>
+      ctx.definition.timeBlock!.deleteEvent(taskId, ctx.config, ctx.http),
+    ).pipe(catchError((err) => this._handleError(err, ctx)));
   }
 
   private _queueDeleteTimeBlock$(taskId: string): Observable<unknown> {

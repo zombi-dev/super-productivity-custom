@@ -26,13 +26,7 @@ import { MatChip, MatChipSet } from '@angular/material/chips';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MatTab, MatTabGroup } from '@angular/material/tabs';
-import {
-  MatError,
-  MatFormField,
-  MatPrefix,
-  MatSuffix,
-} from '@angular/material/form-field';
-import { MatInput } from '@angular/material/input';
+import { MatError } from '@angular/material/form-field';
 import { MatDialog } from '@angular/material/dialog';
 import { openBuildPluginDialog } from '../dialog-build-plugin/open-build-plugin-dialog';
 import { confirmPluginInstall } from '../confirm-plugin-install';
@@ -143,10 +137,6 @@ const INSTALLED_PLUGIN_HIGHLIGHT_MS = 3000;
     MatChip,
     MatChipSet,
     MatError,
-    MatFormField,
-    MatInput,
-    MatPrefix,
-    MatSuffix,
     MatTooltip,
     MatMenu,
     MatMenuItem,

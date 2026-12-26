@@ -277,6 +277,12 @@ export class TaskComponent implements OnDestroy, AfterViewInit {
     return this.isSelected() && !this.layoutService.isXs();
   });
 
+  // Setting: a click on the task opens its details where the details button
+  // would; only that button (X) closes them.
+  isOpenDetailsOnClick = computed(
+    () => !!this._configService.tasks()?.isOpenDetailsOnClick,
+  );
+
   // Determines if the toggle detail panel button should be visible
   isShowToggleButton = computed(() => {
     const t = this.task();
@@ -464,6 +470,11 @@ export class TaskComponent implements OnDestroy, AfterViewInit {
       : !this.isShowRemoveFromToday() &&
           task.dueDay !== todayStr &&
           (!task.dueWithTime || !this._dateService.isToday(task.dueWithTime));
+  });
+
+  isShowMoveToRegular = computed(() => {
+    const task = this.task();
+    return this.isBacklog() && !task.parentId && !!task.projectId;
   });
 
   isDeadlineOverdue = computed(() =>
@@ -1228,6 +1239,12 @@ export class TaskComponent implements OnDestroy, AfterViewInit {
     this.estimateTime();
   }
 
+  openTimeEditorFromTrackingButton(event: MouseEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.estimateTime();
+  }
+
   estimateTime(): void {
     // A board can list a parent without its open subtasks: those are rows there.
     if (this.task().subTaskIds?.length || this.hasChildTasks()) {
@@ -1412,7 +1429,7 @@ export class TaskComponent implements OnDestroy, AfterViewInit {
   // iff issueWasUpdated). This is the always-available way to clear it — unlike
   // the issue-content "mark as checked" button, it does not depend on the issue
   // data (re)loading, so the badge can never get stuck (e.g. removed remote issue).
-  onToggleDetailPanelBtnClick(ev?: MouseEvent): void {
+  onToggleDetailPanelBtnClick(ev?: MouseEvent, isOpenOnly = false): void {
     const task = this.task();
     if (task.issueWasUpdated) {
       this._taskService.markIssueUpdatesAsRead(task.id);
@@ -1426,12 +1443,14 @@ export class TaskComponent implements OnDestroy, AfterViewInit {
       this.toggleButtonIcon() === 'chat' && task.notes
         ? TaskDetailTargetPanel.Notes
         : TaskDetailTargetPanel.Default;
-    this.toggleShowDetailPanel(ev, targetPanel);
+    this.toggleShowDetailPanel(ev, targetPanel, isOpenOnly);
   }
 
   toggleShowDetailPanel(
     ev?: MouseEvent,
     targetPanel: TaskDetailTargetPanel = TaskDetailTargetPanel.Default,
+    // Keeps an open panel open: a row click opens it, only the button closes it.
+    isOpenOnly = false,
   ): void {
     const isInTaskDetailPanel =
       this._elementRef.nativeElement.closest('task-detail-panel');
@@ -1444,10 +1463,10 @@ export class TaskComponent implements OnDestroy, AfterViewInit {
       return;
     }
 
-    if (this.isSelected()) {
-      this._taskService.setSelectedId(null);
-    } else {
+    if (!this.isSelected()) {
       this._taskService.setSelectedId(this.task().id, targetPanel);
+    } else if (!isOpenOnly) {
+      this._taskService.setSelectedId(null);
     }
     if (ev) {
       ev.preventDefault();
@@ -1521,11 +1540,18 @@ export class TaskComponent implements OnDestroy, AfterViewInit {
     if (isMultiSelectModifierEvent(event) || this._multiSelect.isTouchSelectionMode()) {
       return;
     }
+    // A title being edited (Enter still edits) keeps its clicks.
+    const isOpenDetails =
+      this.isOpenDetailsOnClick() &&
+      !!this.task().title.length &&
+      !this.taskTitleEditEl()?.isEditing();
     const targetEl = event.target as HTMLElement;
-    if (targetEl.closest('task-title')) {
+    if (targetEl.closest('task-title') && !isOpenDetails) {
       return;
     }
-    if (isTouchActive() && this.task().title.length) {
+    if (isOpenDetails) {
+      this.onToggleDetailPanelBtnClick(event, true);
+    } else if (isTouchActive() && this.task().title.length) {
       this.toggleShowDetailPanel(event);
     } else {
       this.focusSelf();
@@ -1724,6 +1750,14 @@ export class TaskComponent implements OnDestroy, AfterViewInit {
       // Moving to the backlog is a list-position change only; it must not
       // alter the task's schedule (#8592).
       this._projectService.moveTaskToBacklog(t.id, t.projectId);
+    }
+  }
+
+  moveToRegularList(): void {
+    const t = this.task();
+    if (this.isBacklog() && t.projectId && !t.parentId) {
+      // Moving to the regular list changes position only; keep the task's schedule.
+      this._projectService.moveTaskToTodayList(t.id, t.projectId);
     }
   }
 

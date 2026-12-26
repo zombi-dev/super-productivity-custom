@@ -18,6 +18,8 @@ import {
   LocalRestApiRequestPayload,
   LocalRestApiResponsePayload,
 } from '../../../../electron/shared-with-frontend/local-rest-api.model';
+import { findSpringForwardSunday } from '../tasks/dst.test-helper';
+import { getDbDateStr } from '../../util/get-db-date-str';
 
 describe('LocalRestApiTaskRepeatCfgRoutesService', () => {
   const TODAY = '2026-10-04';
@@ -340,6 +342,26 @@ describe('LocalRestApiTaskRepeatCfgRoutesService', () => {
       expect(createdCfg()).toEqual(
         jasmine.objectContaining({ startDate: '2026-10-10', startTime: '2:00' }),
       );
+    });
+
+    it('starts a time just after the day start on its own spring-forward day', async () => {
+      const gap = findSpringForwardSunday(2026);
+      if (!gap) {
+        // Timezone without a spring-forward transition (UTC, Tokyo).
+        return;
+      }
+      const dayStartHour = gap.missingHour + 2;
+      const due = new Date(gap.sunday);
+      due.setHours(dayStartHour, 30, 0, 0);
+      tasks['dst'] = createTask('dst', {
+        dueWithTime: due.getTime(),
+        deadlineWithTime: new Date(due).setMinutes(45),
+      });
+      startOfNextDayDiffMs = dayStartHour * 60 * 60 * 1000;
+      await handle(request('POST', '/task-repeat-cfgs', { taskId: 'dst' }));
+
+      expect(createdCfg().startDate).toBe(getDbDateStr(gap.sunday));
+      expect(createdCfg().deadlineOffsetDays).toBe(0);
     });
 
     it('inherits subtasks of a parent task', async () => {
@@ -877,6 +899,58 @@ describe('LocalRestApiTaskRepeatCfgRoutesService', () => {
       );
 
       expect(response.status).toBe(200);
+      expectNoDispatch();
+    });
+
+    // An API call can't answer the dialog's "update all instances?" question,
+    // so only instances created from now on get the new title and notes.
+    it('changes title and notes for the next instances only', async () => {
+      const response = await handle(
+        request('PATCH', '/task-repeat-cfgs/daily', {
+          title: '  Renamed  ',
+          notes: 'New notes',
+        }),
+      );
+
+      expect(response.status).toBe(200);
+      expect(repeatCfgServiceMock.updateTaskRepeatCfg).toHaveBeenCalledOnceWith(
+        'daily',
+        { title: 'Renamed', notes: 'New notes' },
+        false,
+      );
+    });
+
+    it('clears the notes with an empty string', async () => {
+      cfgs$.next([createCfg('daily', { notes: 'Old notes' })]);
+
+      await handle(request('PATCH', '/task-repeat-cfgs/daily', { notes: '' }));
+
+      expect(repeatCfgServiceMock.updateTaskRepeatCfg).toHaveBeenCalledOnceWith(
+        'daily',
+        { notes: undefined },
+        false,
+      );
+    });
+
+    it('does not need quickSetting for a title change', async () => {
+      const response = await handle(
+        request('PATCH', '/task-repeat-cfgs/daily', { title: 'Renamed' }),
+      );
+
+      expect(response.status).toBe(200);
+      expect(repeatCfgServiceMock.updateTaskRepeatCfg).toHaveBeenCalledOnceWith(
+        'daily',
+        { title: 'Renamed' },
+        false,
+      );
+    });
+
+    it('rejects an empty title and a non-string title or notes', async () => {
+      for (const body of [{ title: '   ' }, { title: 1 }, { notes: null }]) {
+        const response = await handle(request('PATCH', '/task-repeat-cfgs/daily', body));
+        expect(response.status).toBe(400);
+        expect(errorCode(response)).toBe('INVALID_INPUT');
+      }
       expectNoDispatch();
     });
 

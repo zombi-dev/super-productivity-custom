@@ -315,6 +315,12 @@ export class OnboardingHintComponent {
         this.hintPosition.set(null);
         this._clearPositionTimeout();
         this._schedulePosition(step, 0);
+      } else if (this._targetEl) {
+        // The swipe hint waits for the row to return. Hide it while the
+        // task is off the current view; the next reposition re-attaches.
+        this._targetEl = null;
+        this.hintPosition.set(null);
+        this._clearPositionTimeout();
       }
     });
   }

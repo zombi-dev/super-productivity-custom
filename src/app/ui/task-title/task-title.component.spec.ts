@@ -151,6 +151,46 @@ describe('TaskTitleComponent', () => {
     });
   });
 
+  describe('isEditOnClick off', () => {
+    const clickOnText = (): MouseEvent => {
+      const clickEvent = new MouseEvent('click', { bubbles: true });
+      Object.defineProperty(clickEvent, 'target', {
+        value: document.createElement('span'),
+        enumerable: true,
+      });
+      return clickEvent;
+    };
+
+    beforeEach(() => {
+      fixture.componentRef.setInput('isEditOnClick', false);
+      component.tmpValue.set('Test task');
+      fixture.detectChanges();
+    });
+
+    it('shows a pointer instead of a text cursor', () => {
+      const host: HTMLElement = fixture.nativeElement;
+
+      expect(host.classList).toContain('no-edit-on-click');
+      expect(getComputedStyle(host).cursor).toBe('pointer');
+    });
+
+    it('does not enter edit mode and lets the click reach the host', () => {
+      const clickEvent = clickOnText();
+      const stopPropagationSpy = spyOn(clickEvent, 'stopPropagation');
+
+      component.onClick(clickEvent);
+
+      expect(component.isEditing()).toBe(false);
+      expect(stopPropagationSpy).not.toHaveBeenCalled();
+    });
+
+    it('still edits from the keyboard', () => {
+      component.focusInput();
+
+      expect(component.isEditing()).toBe(true);
+    });
+  });
+
   describe('link click propagation', () => {
     it('should stop click propagation when clicking on a link', () => {
       component.tmpValue.set('Visit https://example.com for info');
@@ -263,6 +303,61 @@ describe('TaskTitleComponent', () => {
 
       expect(textMetricsOf(queryEl('.height-measure'))).toEqual(displayMetrics);
       expect(textMetricsOf(queryEl('textarea'))).toEqual(displayMetrics);
+    });
+  });
+
+  describe('clearing the title', () => {
+    let valueEditedSpy: jasmine.Spy;
+
+    // Types into the rendered textarea and leaves it, as a user would.
+    const editAndBlur = (text: string): void => {
+      component.focusInput();
+      fixture.detectChanges();
+      const textarea = fixture.nativeElement.querySelector(
+        'textarea',
+      ) as HTMLTextAreaElement;
+      textarea.value = text;
+      textarea.dispatchEvent(new Event('input'));
+      textarea.dispatchEvent(new FocusEvent('blur'));
+      fixture.detectChanges();
+    };
+
+    const displayedTitle = (): string | undefined =>
+      (
+        fixture.nativeElement.querySelector('.display-value') as HTMLElement | null
+      )?.textContent?.trim();
+
+    beforeEach(() => {
+      fixture.componentRef.setInput('value', 'Write report');
+      valueEditedSpy = jasmine.createSpy('valueEdited');
+      component.valueEdited.subscribe(valueEditedSpy);
+    });
+
+    it('keeps the previous title when the title is cleared', () => {
+      editAndBlur('');
+
+      expect(valueEditedSpy).toHaveBeenCalledOnceWith(
+        jasmine.objectContaining({ newVal: 'Write report', wasChanged: false }),
+      );
+      expect(displayedTitle()).toBe('Write report');
+    });
+
+    it('keeps the previous title when only whitespace is left', () => {
+      editAndBlur('   ');
+
+      expect(valueEditedSpy).toHaveBeenCalledOnceWith(
+        jasmine.objectContaining({ newVal: 'Write report', wasChanged: false }),
+      );
+      expect(displayedTitle()).toBe('Write report');
+    });
+
+    it('still saves a trimmed non-empty edit', () => {
+      editAndBlur('  Write summary  ');
+
+      expect(valueEditedSpy).toHaveBeenCalledOnceWith(
+        jasmine.objectContaining({ newVal: 'Write summary', wasChanged: true }),
+      );
+      expect(displayedTitle()).toBe('Write summary');
     });
   });
 

@@ -553,12 +553,29 @@ export class TaskViewCustomizerService {
     if (groupType === GROUP_OPTION_TYPE.tag) {
       return this._groupByTag(tasks);
     }
+    if (!tasks.length) {
+      return {};
+    }
+
+    // Cache for one pass so renames and locale changes take effect on the next.
+    const projectTitleById =
+      groupType === GROUP_OPTION_TYPE.project
+        ? new Map(this._allProjects.map((project) => [project.id, project.title]))
+        : undefined;
+    const translatedLabels = new Map<string, string>();
+    const translateLabel = (key: string): string => {
+      let label = translatedLabels.get(key);
+      if (label === undefined) {
+        label = this._translateService.instant(key) as string;
+        translatedLabels.set(key, label);
+      }
+      return label;
+    };
 
     return tasks.reduce(
       (acc, task) => {
         if (groupType === GROUP_OPTION_TYPE.project) {
-          const project = this._allProjects.find((p) => p.id === task.projectId);
-          const key = project ? project.title : NO_PROJECT_GROUP_KEY;
+          const key = projectTitleById!.get(task.projectId) ?? NO_PROJECT_GROUP_KEY;
           acc[key] = acc[key] || [];
           acc[key].push(task);
         } else if (groupType === GROUP_OPTION_TYPE.scheduledDate) {
@@ -572,18 +589,14 @@ export class TaskViewCustomizerService {
             task.deadlineDay ||
             (task.deadlineWithTime
               ? getDbDateStr(task.deadlineWithTime)
-              : this._translateService.instant(
-                  T.F.TASK_VIEW.CUSTOMIZER.GROUP_DEADLINE_NONE,
-                ));
+              : translateLabel(T.F.TASK_VIEW.CUSTOMIZER.GROUP_DEADLINE_NONE));
           acc[key] = acc[key] || [];
           acc[key].push(task);
         } else if (groupType === GROUP_OPTION_TYPE.priority) {
           const priority = getTaskPriority(task.priority);
           const key = priority
-            ? this._translateService.instant(TASK_PRIORITY_LABEL_KEY[priority])
-            : this._translateService.instant(
-                T.F.TASK_VIEW.CUSTOMIZER.GROUP_PRIORITY_NONE,
-              );
+            ? translateLabel(TASK_PRIORITY_LABEL_KEY[priority])
+            : translateLabel(T.F.TASK_VIEW.CUSTOMIZER.GROUP_PRIORITY_NONE);
           acc[key] = acc[key] || [];
           acc[key].push(task);
         }

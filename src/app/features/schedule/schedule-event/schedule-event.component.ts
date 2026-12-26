@@ -291,7 +291,8 @@ export class ScheduleEventComponent implements AfterViewInit, OnDestroy {
       addClass = 'split-start';
     }
 
-    if (evt.timeLeftInHours <= 1 / 4) {
+    const previewRows = this._resizeRows();
+    if ((previewRows ? previewRows / FH : evt.timeLeftInHours) <= 1 / 4) {
       addClass += ' very-short-event';
     }
 
@@ -312,13 +313,22 @@ export class ScheduleEventComponent implements AfterViewInit, OnDestroy {
 
   readonly style = computed(() => {
     const { overlap, style } = this.se();
+    const previewRows = this._resizeRows();
     return (
       (!this.isMonthView() && !this.isDragPreview() && overlap
         ? `margin-left: calc(${overlap.offset * (100 / overlap.count)}% + var(--margin-left)); ` +
           `width: calc(${100 / overlap.count}% - var(--margin-left) - var(--margin-right)); ` +
           // Content inside the event element can spill out when the width is limited enough
           'overflow: hidden !important; '
-        : '') + style
+        : '') +
+      // Keep the same shorthand during and after preview. Removing a
+      // temporary grid-row-end would reset the saved span to "auto".
+      (previewRows
+        ? style.replace(
+            /grid-row:\s*(\d+) \/ span \d+/,
+            `grid-row: $1 / span ${previewRows}`,
+          )
+        : style)
     );
   });
 
@@ -620,7 +630,9 @@ export class ScheduleEventComponent implements AfterViewInit, OnDestroy {
   readonly _resizeHeight = signal('');
   private _startY = 0;
   private _startHeight = 0;
-  private _heightDelta = 0;
+  private _rowHeight = 0;
+  private _startRows = 0;
+  private readonly _resizeRows = signal(0);
   private _endResizeGesture: (() => void) | null = null;
 
   isResizable(): boolean {
@@ -663,8 +675,17 @@ export class ScheduleEventComponent implements AfterViewInit, OnDestroy {
 
     this._endResizeGesture?.();
     this._startY = event.clientY;
-    this._startHeight = this._elRef.nativeElement.offsetHeight;
-    this._heightDelta = 0;
+    const host = this._elRef.nativeElement as HTMLElement;
+    this._startHeight = host.offsetHeight;
+    const grid = host.closest('.grid-container');
+    this._rowHeight = grid ? grid.getBoundingClientRect().height / (24 * FH) : 0;
+    // Include the gap when measuring the original span. A short block has a
+    // smaller gap, and can switch to the regular gap while being dragged.
+    const gap = parseFloat(getComputedStyle(host).marginBottom) || 0;
+    this._startRows = this._rowHeight
+      ? Math.max(1, Math.round((this._startHeight + gap) / this._rowHeight))
+      : 0;
+    this._resizeRows.set(0);
 
     const moveHandler = (e: MouseEvent): void => this._onResizeMove(e);
     const endHandler = (): void => this._onResizeEnd();
@@ -686,27 +707,12 @@ export class ScheduleEventComponent implements AfterViewInit, OnDestroy {
     event.preventDefault();
     const deltaY = event.clientY - this._startY;
 
-    // Calculate new height based on grid row height for snap-to-grid behavior
-    const gridContainer = this._elRef.nativeElement.closest(
-      '.grid-container',
-    ) as HTMLElement | null;
-    if (gridContainer) {
-      const gridHeight = gridContainer.getBoundingClientRect().height;
-      const rowHeight = gridHeight / (24 * FH);
-      const rowsChanged = Math.round(deltaY / rowHeight);
-      const snappedDelta = rowsChanged * rowHeight;
-      // One row is the minimum. A one-row block is a gap smaller than its row,
-      // which must not count as growing it.
-      const minHeight = Math.min(rowHeight, this._startHeight);
-      const newHeight = Math.max(minHeight, this._startHeight + snappedDelta);
-
-      // Update the element height temporarily for visual feedback
-      this._heightDelta = newHeight - this._startHeight;
-      this._resizeHeight.set(newHeight + 'px');
+    if (this._rowHeight) {
+      // Let the grid lay out the preview with the same margins as the result.
+      const rows = Math.max(1, this._startRows + Math.round(deltaY / this._rowHeight));
+      this._resizeRows.set(rows === this._startRows ? 0 : rows);
     } else {
-      // Fallback to original behavior
       const newHeight = Math.max(20, this._startHeight + deltaY);
-      this._heightDelta = newHeight - this._startHeight;
       this._resizeHeight.set(newHeight + 'px');
     }
   }
@@ -716,14 +722,12 @@ export class ScheduleEventComponent implements AfterViewInit, OnDestroy {
 
     this._endResizeGesture?.();
 
-    // Convert height change to time change (based on grid row height)
-    // Each row represents a time slice (FH rows per hour)
-    const timeChangeInMs = this._calculateTimeFromHeightDelta(this._heightDelta);
-
+    const rows = this._resizeRows();
+    this._resizeRows.set(0);
+    this._resizeHeight.set('');
     const t = this.task();
-    if (t && Math.abs(timeChangeInMs) > 30000) {
-      // Only update if change is more than 30 seconds (to be more responsive)
-      const newEstimate = this._getEstimateAfterResize(t, timeChangeInMs);
+    if (t && rows) {
+      const newEstimate = this._getEstimateAfterResize(t, rows);
 
       if (newEstimate !== t.timeEstimate) {
         // Set cooldown flag to prevent immediate click events. Without a change it
@@ -745,17 +749,14 @@ export class ScheduleEventComponent implements AfterViewInit, OnDestroy {
         );
       }
     }
-
-    // Reset element height to let CSS handle it
-    this._resizeHeight.set('');
   }
 
-  private _getEstimateAfterResize(t: TaskCopy, timeChangeInMs: number): number {
+  private _getEstimateAfterResize(t: TaskCopy, rows: number): number {
     const timeLeft = this._getTimeLeftTheBlockShows(t);
-    // Rows the grid gives the time left, as mapScheduleDaysToScheduleEvents
-    // counts them: whole minutes, rounded to rows.
+    // The grid gives even an exhausted estimate at least one row.
     const timeLeftRows = Math.round((Math.floor(timeLeft / 60000) * FH) / 60);
     if (timeLeftRows >= 1) {
+      const timeChangeInMs = ((rows - this._startRows) * HOUR_IN_MS) / FH;
       return Math.max(
         FIVE_MINUTES_IN_MS,
         Math.round((t.timeEstimate + timeChangeInMs) / FIVE_MINUTES_IN_MS) *
@@ -767,10 +768,11 @@ export class ScheduleEventComponent implements AfterViewInit, OnDestroy {
     // time left. Adding the height change to the estimate would first pay off the
     // overrun, so the dropped length becomes the time left instead. Such a block
     // is already drawn at its minimum height, so it can only grow.
-    if (this._heightDelta <= 0) {
+    if (rows <= this._startRows) {
       return t.timeEstimate;
     }
-    return t.timeEstimate - timeLeft + this._getDroppedLengthInMs();
+    const droppedDuration = (rows * HOUR_IN_MS) / FH;
+    return t.timeEstimate - timeLeft + droppedDuration;
   }
 
   /**
@@ -793,35 +795,5 @@ export class ScheduleEventComponent implements AfterViewInit, OnDestroy {
       return t.dueWithTime + t.timeEstimate - now;
     }
     return t.subTaskIds.length > 0 ? t.timeEstimate : t.timeEstimate - t.timeSpent;
-  }
-
-  /** The length the block was dropped at, in whole grid rows. */
-  private _getDroppedLengthInMs(): number {
-    const hostEl = this._elRef.nativeElement as HTMLElement;
-    const gridContainer = hostEl.closest('.grid-container') as HTMLElement | null;
-    if (!gridContainer) return 0;
-
-    const rowHeight = gridContainer.getBoundingClientRect().height / (24 * FH);
-    // The block's bottom margin is part of its rows.
-    const drawnHeight = this._startHeight + this._heightDelta;
-    const marginBottom = parseFloat(getComputedStyle(hostEl).marginBottom) || 0;
-    const rows = Math.max(1, Math.round((drawnHeight + marginBottom) / rowHeight));
-    return (rows * HOUR_IN_MS) / FH;
-  }
-
-  private _calculateTimeFromHeightDelta(heightDelta: number): number {
-    // Get the grid container to calculate row height
-    const gridContainer = this._elRef.nativeElement.closest(
-      '.grid-container',
-    ) as HTMLElement | null;
-    if (!gridContainer) return 0;
-
-    const gridHeight = gridContainer.getBoundingClientRect().height;
-    const rowHeight = gridHeight / (24 * FH); // Total rows = 24 hours * FH rows per hour
-    const rowsChanged = heightDelta / rowHeight;
-    const hoursChanged = rowsChanged / FH;
-
-    // Convert to milliseconds
-    return hoursChanged * 60 * 60 * 1000;
   }
 }

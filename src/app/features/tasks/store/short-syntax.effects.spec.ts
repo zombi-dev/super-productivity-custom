@@ -215,6 +215,31 @@ describe('ShortSyntaxEffects', () => {
       expect(emittedAction.type).toBe(TaskSharedActions.applyShortSyntax.type);
     }));
 
+    it('keeps existing tags when a title edit adds a tag', fakeAsync(() => {
+      const task = createTask('task-1', {
+        title: 'some task #existingTag',
+        tagIds: ['tag-2'],
+      });
+      taskServiceMock.getByIdOnce$.and.returnValue(of(task));
+      const emitted = jasmine.createSpy('emitted');
+      effects.shortSyntax$.subscribe(emitted);
+      actions$.next(
+        TaskSharedActions.updateTask({
+          task: { id: task.id, changes: { title: task.title } },
+        }),
+      );
+      tick(100);
+      expect(emitted).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          type: TaskSharedActions.applyShortSyntax.type,
+          taskChanges: jasmine.objectContaining({
+            tagIds: ['tag-2', 'tag-1'],
+            title: 'some task',
+          }),
+        }),
+      );
+    }));
+
     describe('repeat series tag offer (#12135)', () => {
       const run = (type: 'add' | 'titleEdit'): void => {
         const task = createTask('task-1', {

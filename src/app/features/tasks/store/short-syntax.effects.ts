@@ -125,11 +125,11 @@ export class ShortSyntaxEffects {
         if (!task) {
           return EMPTY;
         }
-        const isReplaceTagIds = originalAction.type === TaskSharedActions.updateTask.type;
+        const isTitleEdit = originalAction.type === TaskSharedActions.updateTask.type;
         return from(
           // A title edit of a task whose title syncs both ways parses only the
           // words typed since the shared title; the rest stay text for everyone.
-          (isReplaceTagIds
+          (isTitleEdit
             ? this._issueSharedTitleService.getSharedTitle(task)
             : Promise.resolve(undefined)
           )
@@ -142,7 +142,9 @@ export class ShortSyntaxEffects {
                 tags,
                 projects,
                 undefined,
-                isReplaceTagIds ? 'replace' : 'combine',
+                // The saved title no longer contains the task's previous tags.
+                // Only the add bar mirrors the full tag list in its input.
+                'combine',
                 false,
                 this._dateTimeFormatService.dateInputLocale(),
                 this._dateService.todayStr(),
@@ -245,7 +247,7 @@ export class ShortSyntaxEffects {
                 // title edits only: a new occurrence's tags come from its series.
                 // Not via TaskService.updateTags (the offer's home for all other
                 // tag edits): that would split the atomic applyShortSyntax op.
-                if (isReplaceTagIds) {
+                if (isTitleEdit) {
                   this._repeatSeriesOffer.offerTagChange(task, finalTaskChanges.tagIds);
                 }
               }

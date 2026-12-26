@@ -51,7 +51,10 @@ test('confirming an IME candidate with Enter does not pick a suggested task', as
   const input = await openDraft(page);
 
   const ime = await startComposing(page, '日本');
-  await expect(page.locator('.select-task-minimal-panel mat-option')).toHaveCount(1);
+  await expect(page.locator('.select-task-minimal-panel mat-option')).toHaveText([
+    /日本語/,
+    'Add new Task: 日本',
+  ]);
   await ime.pressEnter();
   await expect(input).toHaveValue('日本');
   await ime.commit();

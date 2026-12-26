@@ -3,6 +3,7 @@ import { BehaviorSubject, of } from 'rxjs';
 import { skip, first } from 'rxjs/operators';
 import { Store } from '@ngrx/store';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { provideTranslateService } from '@ngx-translate/core';
 import { SelectTaskMinimalComponent } from './select-task-minimal.component';
 import { WorkContextService } from '../../../work-context/work-context.service';
 import { Task } from '../../task.model';
@@ -56,6 +57,7 @@ describe('SelectTaskMinimalComponent', () => {
     await TestBed.configureTestingModule({
       imports: [SelectTaskMinimalComponent, NoopAnimationsModule],
       providers: [
+        provideTranslateService(),
         { provide: Store, useValue: mockStore },
         { provide: WorkContextService, useValue: mockWorkContextService },
         {

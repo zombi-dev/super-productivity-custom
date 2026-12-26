@@ -150,11 +150,15 @@ export class CreateTaskPlaceholderComponent implements OnDestroy {
     this.editEnd.emit();
   }
 
-  async onTaskSelected(task: Task): Promise<void> {
+  async onTaskSelected(task: Task | string): Promise<void> {
     this._setState('Selecting');
-    this.selectedTask.set(task);
-    this.newTaskTitle.set('');
-    this.isCreate.set(false);
+    if (typeof task === 'string') {
+      this.onTextChanged(task);
+    } else {
+      this.selectedTask.set(task);
+      this.newTaskTitle.set('');
+      this.isCreate.set(false);
+    }
 
     if (this.due()) {
       await this.addTask();

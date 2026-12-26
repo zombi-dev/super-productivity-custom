@@ -46,6 +46,8 @@ Focus sessions, the desktop tray and the task shown to other devices follow the 
 
 **What survives a restart?** The time already recorded on each task syncs like ordinary tracked time. The group of running timers belongs to this session on this device. Recreate it after restarting or switching devices.
 
+To correct a time entry, right-click **Play** or **Pause** on the task. If the task has subtasks, edit the time on the individual steps.
+
 ## Connect an assistant
 
 The Linux and Windows apps include a local server that speaks the Model Context Protocol (MCP). It lets a compatible assistant use Super Productivity while the desktop app is running. You can use all the other features without connecting one.
@@ -86,6 +88,12 @@ To disconnect, turn off assistant access. Use **Replace access key** if you lose
 
 ## Organize a task list
 
+- **Log something you already finished.** In the add bar, type `Call back 15m/15m ^d` and press **Enter**. The new task starts completed. Leave a space before `^d`.
+- **Finish several matching tasks.** Press **Shift+F**, search for the tasks and use the completion control beside each result. On a touchscreen, hold the result to open its menu.
+- **Keep a checklist in order.** Search Settings for **Keep completed tasks in place**. Turn it on to keep completed rows mixed with open rows in the list.
+- **Open details with a click.** Search Settings for **Clicking a task** and enable the option. Press **Enter** on a focused row to rename it.
+- **Add another tag.** Type `#` and an existing tag name at the end of a task title. Saving the title keeps the tags you assigned earlier.
+
 ### Give a task its first subtask
 
 In a project list, drag _Check the slides_ over _Prepare demo_. When a strip with **+** appears below _Prepare demo_, drop the task on that strip. Expand the parent to check that _Check the slides_ is indented beneath it.
@@ -123,7 +131,8 @@ Open the repeating task’s menu and choose **Move to project** or **Add to a pr
 
 1. Open **Schedule** and pick a time in the week grid. Touch input snaps to the same quarter hours across day columns. With a mouse you can also select the workday boundary rows and the last slot at 23:55.
 2. Start typing a task title. Type **#** followed by part of a tag, or **+** followed by part of a project name. Pick the highlighted suggestion. For example, enter `Check slides #demo +Launch` using your own tag and project.
-3. Drag the block from anywhere inside it. The spot you grabbed stays under the pointer. Resize the block to set its length, even if the timer ran over. Holding **Shift** while dropping over a timed block keeps the chosen day.
+3. If the title matches an existing task, choose **Add new Task** below the suggestions to create a separate one. Choosing a suggested task moves it to this slot.
+4. Drag the block from anywhere inside it. The spot you grabbed stays under the pointer. Resize the block to set its length, even if the timer ran over. Holding **Shift** while dropping over a timed block keeps the chosen day.
 
 If suggestions are missing, check **Settings → Tasks → Short Syntax**. Relative dates such as _tomorrow_ use local time across daylight saving changes.
 
@@ -135,11 +144,15 @@ If the card stays put, check the destination and the type of task. Pick a future
 
 ### Work from Planner
 
+Click a date in a column heading, or tap the month above the calendar on your phone. Pick a day from today through one year ahead to bring it into view.
+
 Right-click a **deadline card** to open its task menu. On a regular Planner card, use your assigned **Edit title** shortcut. Close the details panel to return keyboard focus to the card. Completed cards stay readable.
 
 If your day starts after midnight, the approaching-deadline badge now follows that day boundary. For example, a 01:00 deadline falls on the previous workday when you start the next day at 04:00.
 
 ## Set shortcuts and reminders
+
+Use **Shift+I** to go to Inbox. To change the combination, search Settings for **Go to Inbox**.
 
 Open **Settings → General → Keyboard Shortcuts**. These actions start without a key assigned. Choose a free combination for each one you want.
 
@@ -153,6 +166,8 @@ On a saved view, the default **W** shortcut focuses its first task and keeps the
 
 ### Start a focus session
 
+If you use the preparation screen, set **Preparation screen duration (seconds)** to a value from 1 to 60. The default is 5 seconds.
+
 Open **Settings → Productivity → Focus Mode → Advanced Config**. Turn on **Open focus mode overlay when starting focus sessions**. Start a session to open the overlay automatically. Leave it off if you prefer the compact indicator.
 
 When you skip a Flowtime break, check the timer before you resume work. Skipping that break leaves tracking paused. On Android, time past the end of a Pomodoro stays visible as overtime.
@@ -163,7 +178,7 @@ Expand the notification. Choose **Snooze 10m** for a short delay, or **Snooze…
 
 ## Review habits and activity
 
-Open **Habits → History**. Hover over a square or tap it to see what you recorded that day and whether you reached the goal. You can scroll sideways on a phone. To correct a value, switch to **Weekly** and find that day. The [habit history guide](docs/public/how-to/review-your-habit-history.md) explains the colors, outlines and missed-goal dots.
+Open **Habits** and select the **History** clock beside **Today**. Hover over a square or tap it to see what you recorded that day. Select **Weekly** to return to the week you were viewing. The [habit history guide](docs/public/how-to/review-your-habit-history.md) explains the colors, outlines and missed-goal dots.
 
 For a timed habit, choose a **Task completed sound** under **Settings → Tasks → Sound**. The countdown uses it when it finishes. On desktop and web, allow notifications if you want an alert while another window has focus.
 
@@ -188,7 +203,12 @@ Go to **Settings → Plugins** and use **Search plugins...** to narrow the list 
 | CalDAV and iCal                         | Paste a CalDAV server URL with or without the final slash. When you edit one date in a recurring iCal event, check that occurrence in the app. It should stay a single task.                                                                |
 | A calendar with automatic time blocking | With the option enabled, give a new task or subtask a start time as you create it. Check the connected calendar for the block. A task imported from a calendar event already has a place on the calendar, so the app skips the extra block. |
 
-When importing issues into a backlog, look there first. They stay off **Today** until you plan them. In the issue panel and notes, icon buttons have descriptive labels for screen readers. Plugins can also read the sidebar structure and tell when a task was marked **Won't do**.
+In the issue provider settings, choose a default priority and whether undated issues go to **Today** or stay unscheduled. Backlog imports stay off **Today** until you plan them.
+
+- **GitHub:** To bring in a parent issue and its direct children, enable **Import direct sub-issues from this repository as subtasks** before importing the parent. Children already imported stay where they are.
+- **GitLab:** To copy labels into task tags, set **Tags** to **Pull**. A later label update can replace tags you added locally. Leave the setting off if you manage tags in the app.
+
+In the issue panel and notes, icon buttons have descriptive labels for screen readers. Plugins can also read the sidebar structure and tell when a task was marked **Won't do**.
 
 ## Switch editions and keep your data
 

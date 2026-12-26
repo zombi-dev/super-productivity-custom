@@ -21,7 +21,6 @@ import {
   PluginShortcutCfg,
   PluginSidePanelBtnCfg,
   PluginWorkContextHeaderBtnCfg,
-  Task,
 } from './plugin-api.model';
 import {
   assertPluginPersistenceKey,
@@ -57,6 +56,7 @@ import { WorkContextService } from '../features/work-context/work-context.servic
 import { ProjectService } from '../features/project/project.service';
 import { INBOX_PROJECT } from '../features/project/project.const';
 import { TagService } from '../features/tag/tag.service';
+import { filterOutTodayTag } from '../root-store/meta/task-shared-meta-reducers/task-shared-helpers';
 import { distinctUntilChanged, first, map, take } from 'rxjs/operators';
 import { firstValueFrom } from 'rxjs';
 import { selectProjectFeatureState } from '../features/project/store/project.selectors';
@@ -864,10 +864,12 @@ export class PluginBridgeService implements OnDestroy {
       );
     }
 
-    // Validate that referenced project and tags exist if they are being updated
-    await this._validateTaskReferences(updates.projectId, updates.tagIds);
-
     const { projectId, ...otherUpdates } = updates;
+    // Legacy plugin callers may round-trip the virtual Today tag.
+    if (otherUpdates.tagIds) {
+      otherUpdates.tagIds = filterOutTodayTag(otherUpdates.tagIds);
+    }
+    await this._validateTaskReferences(projectId, otherUpdates.tagIds);
 
     if (projectId !== undefined) {
       const taskWithSubTasks = await firstValueFrom(
@@ -909,10 +911,14 @@ export class PluginBridgeService implements OnDestroy {
   async addTask(taskData: PluginCreateTaskData): Promise<string> {
     pluginAssert.createTaskData(taskData);
 
-    // Validate that referenced project, tags, and parent task exist
+    const additional = toPluginTaskDefaults(
+      taskData,
+      this._globalConfigService.cfg()?.tasks?.defaultProjectId,
+    );
+    additional.tagIds = filterOutTodayTag(additional.tagIds ?? []);
     await this._validateTaskReferences(
       taskData.projectId,
-      taskData.tagIds,
+      additional.tagIds,
       taskData.parentId,
     );
 
@@ -924,11 +930,6 @@ export class PluginBridgeService implements OnDestroy {
     ) {
       return id;
     }
-
-    const additional = toPluginTaskDefaults(
-      taskData,
-      this._globalConfigService.cfg()?.tasks?.defaultProjectId,
-    );
 
     if (taskData.parentId) {
       // Dispatch addSubTask and let ShortSyntaxEffects resolve short syntax

@@ -257,6 +257,15 @@ describe('PluginBridgeRepeatCfgService', () => {
       );
     });
 
+    it('keeps repeat content edits outside the plugin schedule API', async () => {
+      const { updateTaskRepeatCfg } = service.createBoundMethods();
+      const fields = { title: 'Updated', notes: '' } as unknown as Record<string, never>;
+      await expectAsync(updateTaskRepeatCfg('daily', fields)).toBeRejectedWithError(
+        'UNSUPPORTED_FIELD: Field(s) cannot be set through this endpoint: title, notes',
+      );
+      expect(repeatCfgServiceMock.updateTaskRepeatCfg).not.toHaveBeenCalled();
+    });
+
     it('rejects an unknown id and an invalid schedule', async () => {
       const { updateTaskRepeatCfg } = service.createBoundMethods();
 

@@ -6,6 +6,7 @@ import { Action } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { PlannerDayComponent } from './planner-day.component';
+import { GlobalTrackingIntervalService } from '../../../core/global-tracking-interval/global-tracking-interval.service';
 import { OVERDUE_LIST_ID, PlannerDay, ScheduleItem } from '../planner.model';
 import { PlannerActions } from '../store/planner.actions';
 import {
@@ -96,6 +97,10 @@ describe('PlannerDayComponent', () => {
       imports: [PlannerDayComponent],
       providers: [
         provideTranslateService(),
+        {
+          provide: GlobalTrackingIntervalService,
+          useValue: { todayDateStr: signal('2026-05-11') },
+        },
         provideMockStore(),
         { provide: TaskMultiDragService, useValue: createMultiDragStub() },
         { provide: PlannerGroupDropService, useValue: createGroupDropStub() },

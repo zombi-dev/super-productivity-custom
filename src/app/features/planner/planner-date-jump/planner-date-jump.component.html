@@ -1,0 +1,25 @@
+<button
+  type="button"
+  aria-haspopup="dialog"
+  [attr.aria-expanded]="isChoosing()"
+  [title]="T.F.PLANNER.JUMP_TO_DATE | translate"
+  (click)="open()"
+>
+  <ng-content />
+</button>
+@if (isChoosing()) {
+  <input
+    readonly
+    aria-hidden="true"
+    tabindex="-1"
+    [matDatepicker]="picker"
+    [min]="minDate()"
+    [max]="maxDate()"
+    (dateChange)="onDateSelected($event.value)"
+  />
+  <mat-datepicker
+    #picker
+    [startAt]="startAt()"
+    (closed)="isChoosing.set(false)"
+  />
+}

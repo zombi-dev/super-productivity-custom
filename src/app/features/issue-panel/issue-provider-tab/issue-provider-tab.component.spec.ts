@@ -1,4 +1,3 @@
-import { provideTranslateService } from '@ngx-translate/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { IssueProviderTabComponent } from './issue-provider-tab.component';

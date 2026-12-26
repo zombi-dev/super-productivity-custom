@@ -7,7 +7,9 @@ domain: super-productivity
 # Super Productivity Custom technical reference
 
 For everyday use, start with the [custom user guide](CUSTOM.md).
-The initial private build combines [upstream d91d0882a8](https://github.com/super-productivity/super-productivity/commit/d91d0882a830496ae96c30cb91f41770510e3eea), the [69 contributions](#included-upstream-contributions), parallel timing and the desktop MCP server.
+Version `20.4.0-custom.2` includes [upstream through 6104ba7bb7](https://github.com/super-productivity/super-productivity/commit/6104ba7bb7abc7e4e5a256ad0e139d5fed6ef0f8), [selected contributions](#included-upstream-contributions), parallel timing and the desktop MCP server.
+The [upstream review](https://github.com/zombi-dev/super-productivity-custom/pull/27) brings in [169 commits since the previous update](https://github.com/super-productivity/super-productivity/compare/b65ec7095400e783ccdf608ae49dac544250d20c...6104ba7bb7abc7e4e5a256ad0e139d5fed6ef0f8).
+The fork also includes [glob 15.0.9](https://github.com/zombi-dev/super-productivity-custom/pull/28) and [postcss-selector-parser 7.2.1](https://github.com/zombi-dev/super-productivity-custom/pull/29).
 
 ## Upstream commit reviews
 
@@ -80,11 +82,15 @@ For paginated responses, follow `nextOffset` until it is null. Each edit in `bul
 
 `list_repeat_rules`, `get_repeat_rule`, `create_repeat_rule`, `update_repeat_rule`, `delete_repeat_rule`
 
+`update_repeat_rule` accepts `title` and `notes` for future copies. Existing tasks keep their text. An empty `notes` string clears the rule's notes. Use `get_repeat_rule` to read the notes for a single rule.
+
 ### Habits
 
 `list_habits`, `get_habit`, `create_habit`, `update_habit`, `delete_habit`, `set_habit_value`, `increment_habit`
 
 ## Release packages
+
+Desktop builds skip the upstream update check and Windows installer. Get updates from the [private releases](https://github.com/zombi-dev/super-productivity-custom/releases/latest).
 
 - **Linux x64** — Extract the archive into its own directory. Run `./superproductivity`. Keep the Wayland helper with the executable. A distribution using system Electron can also place the helper next to `app.asar`.
 - **Windows x64** — Extract the full ZIP before launching `Super Productivity.exe`. This portable executable is unsigned. Check the SHA-256 digest against the private release.
@@ -102,7 +108,79 @@ Use Node 22, npm and the prerequisites in [the upstream contributor guide](CONTR
 
 ## Included upstream contributions
 
-The 69 links below point to the original contributions. Each has an attributed commit in this repository. Some needed adjustments to work together. Inclusion here does not imply acceptance by the upstream project.
+These 123 entries record the source of changes selected separately from the upstream merges. Where a change later landed upstream, the fork uses the current implementation. The linked PRs retain the original discussions, commits and authorship.
+
+### Added in 20.4.0-custom.2
+
+The following 54 contributions include adaptations to the current app. Issue links refer to the upstream tracker.
+
+#### Tasks and navigation
+
+- [#12916](https://github.com/super-productivity/super-productivity/pull/12916) Keep the caret on the same line when converting a checklist to a numbered list. @symonbaikov · [#12812](https://github.com/super-productivity/super-productivity/issues/12812)
+- [#12914](https://github.com/super-productivity/super-productivity/pull/12914) Match both forms of Greek sigma in search. @symonbaikov · [#12814](https://github.com/super-productivity/super-productivity/issues/12814)
+- [#12891](https://github.com/super-productivity/super-productivity/pull/12891) Optionally keep completed tasks in their list positions. @mvellazarb
+- [#12880](https://github.com/super-productivity/super-productivity/pull/12880) Accept `dueDay` in task creation URLs. @thewatchacker
+- [#12857](https://github.com/super-productivity/super-productivity/pull/12857) Move tasks between the backlog and the main list from the row. @Zoriot · [#7494](https://github.com/super-productivity/super-productivity/issues/7494)
+- [#12848](https://github.com/super-productivity/super-productivity/pull/12848) Open the time editor from the tracking buttons. @Zoriot · [#6668](https://github.com/super-productivity/super-productivity/issues/6668)
+- [#12847](https://github.com/super-productivity/super-productivity/pull/12847) Show all tags in a folder. @Zoriot · [#6868](https://github.com/super-productivity/super-productivity/issues/6868)
+- [#12834](https://github.com/super-productivity/super-productivity/pull/12834) Create completed tasks with `^d`. @Zoriot · [#4477](https://github.com/super-productivity/super-productivity/issues/4477)
+- [#12740](https://github.com/super-productivity/super-productivity/pull/12740) Optionally open details when clicking a title. @handy1928
+- [#12340](https://github.com/super-productivity/super-productivity/pull/12340) Reuse project lookups when grouping tasks. @cocojojo5213
+- [#12290](https://github.com/super-productivity/super-productivity/pull/12290) Test dragging the first subtask into a task. @yhcb21
+- [#12175](https://github.com/super-productivity/super-productivity/pull/12175) Show days left in board deadline tooltips. @D0ktay
+- [#12150](https://github.com/super-productivity/super-productivity/pull/12150) Include fixed shortcuts in keyboard help. @ShreyasK06 · [#10204](https://github.com/super-productivity/super-productivity/issues/10204)
+- [#12013](https://github.com/super-productivity/super-productivity/pull/12013) Keep completed subtasks listed independently in Today. @Xnadir · [#12003](https://github.com/super-productivity/super-productivity/issues/12003)
+- [#11918](https://github.com/super-productivity/super-productivity/pull/11918) Keep input after cancelling a new tag. @Xnadir · [#11917](https://github.com/super-productivity/super-productivity/issues/11917)
+- [#11914](https://github.com/super-productivity/super-productivity/pull/11914) Add a shortcut for Inbox. @Eun0503 · [#11873](https://github.com/super-productivity/super-productivity/issues/11873)
+- [#11903](https://github.com/super-productivity/super-productivity/pull/11903) Complete tasks from global search. @Zombiehamser
+- [#11619](https://github.com/super-productivity/super-productivity/pull/11619) Preserve fenced code when clearing completed checklist items. @davidvornholt
+- [#11214](https://github.com/super-productivity/super-productivity/pull/11214) Avoid replaying the row entrance animation when details close. @BlackCube4
+- [#11123](https://github.com/super-productivity/super-productivity/pull/11123) Restore the previous title on an empty edit. @vihuynh72
+- [#10581](https://github.com/super-productivity/super-productivity/pull/10581) Render Jira headings in the live editor. @H1manshu01
+- [#10089](https://github.com/super-productivity/super-productivity/pull/10089) Keep existing tags when adding one through a title edit. @augustoesquivelmasciotta
+
+#### Planning, tracking and review
+
+- [#12892](https://github.com/super-productivity/super-productivity/pull/12892) Configure the focus preparation duration. @mrcoffeebean14 · [#6126](https://github.com/super-productivity/super-productivity/issues/6126)
+- [#12871](https://github.com/super-productivity/super-productivity/pull/12871) Pin the date locale in history tests. @sanchpet · [#12869](https://github.com/super-productivity/super-productivity/issues/12869)
+- [#12845](https://github.com/super-productivity/super-productivity/pull/12845) Jump to a date from planner headings. @Zoriot · [#6825](https://github.com/super-productivity/super-productivity/issues/6825)
+- [#12844](https://github.com/super-productivity/super-productivity/pull/12844) Show completion in quick history. @Zoriot · [#6828](https://github.com/super-productivity/super-productivity/issues/6828)
+- [#12823](https://github.com/super-productivity/super-productivity/pull/12823) Read task notes during Finish Day. @Zoriot · [#2934](https://github.com/super-productivity/super-productivity/issues/2934)
+- [#12769](https://github.com/super-productivity/super-productivity/pull/12769) Clean up overdue recurring tasks across daylight saving changes. @Ali-Karaki
+- [#12423](https://github.com/super-productivity/super-productivity/pull/12423) Show a schedule drag preview immediately. @davidvornholt
+- [#12369](https://github.com/super-productivity/super-productivity/pull/12369) Keep reminders requiring interaction until dismissed. @cocojojo5213 · [#12008](https://github.com/super-productivity/super-productivity/issues/12008)
+- [#12318](https://github.com/super-productivity/super-productivity/pull/12318) Create a scheduled task even when an existing title matches. @cocojojo5213 · [#12312](https://github.com/super-productivity/super-productivity/issues/12312)
+- [#12120](https://github.com/super-productivity/super-productivity/pull/12120) Preserve the logical day when repeating a timed task across a clock change. @tiliakoos
+- [#12099](https://github.com/super-productivity/super-productivity/pull/12099) Reset all checklist items in ritual notes. @Xnadir
+- [#11424](https://github.com/super-productivity/super-productivity/pull/11424) Test archived project exports in every grouping mode. @scoutlanvy
+- [#11355](https://github.com/super-productivity/super-productivity/pull/11355) Change titles and notes for future recurring tasks through the local API. @bworld666
+- [#11199](https://github.com/super-productivity/super-productivity/pull/11199) Apply worklog export columns immediately. @davidvornholt
+
+#### Imports and plugins
+
+- [#12907](https://github.com/super-productivity/super-productivity/pull/12907) Set the default priority for imported tasks. @3wyj · [#12707](https://github.com/super-productivity/super-productivity/issues/12707)
+- [#12866](https://github.com/super-productivity/super-productivity/pull/12866) Round AI Command estimates once before splitting hours and minutes. @SwastikTripathi
+- [#12855](https://github.com/super-productivity/super-productivity/pull/12855) Configure scheduling for imported issues. @Zoriot · [#7325](https://github.com/super-productivity/super-productivity/issues/7325)
+- [#12840](https://github.com/super-productivity/super-productivity/pull/12840) Optionally import GitHub sub-issues as subtasks. @Zoriot · [#6364](https://github.com/super-productivity/super-productivity/issues/6364)
+- [#12399](https://github.com/super-productivity/super-productivity/pull/12399) Fix ESLint configuration in Automations and the Solid boilerplate. @tiliakoos
+- [#12174](https://github.com/super-productivity/super-productivity/pull/12174) Optionally import GitLab labels as tags. @kemsar · [#5913](https://github.com/super-productivity/super-productivity/issues/5913)
+- [#12085](https://github.com/super-productivity/super-productivity/pull/12085) Import tags from Microsoft To Do. @thomassth
+- [#10749](https://github.com/super-productivity/super-productivity/pull/10749) Strip the virtual Today tag from plugin task writes. @andrewwbuilds · [#10737](https://github.com/super-productivity/super-productivity/issues/10737)
+
+#### Settings, mobile and maintenance
+
+- [#12936](https://github.com/super-productivity/super-productivity/pull/12936) Show the installed theme name in the closed selector. @popovoleksandr · [#12934](https://github.com/super-productivity/super-productivity/issues/12934)
+- [#12836](https://github.com/super-productivity/super-productivity/pull/12836) Use the full settings category in the confirmation message. @Zoriot · [#5348](https://github.com/super-productivity/super-productivity/issues/5348)
+- [#12833](https://github.com/super-productivity/super-productivity/pull/12833) Navigate backward through the quick tour. @Zoriot · [#4713](https://github.com/super-productivity/super-productivity/issues/4713)
+- [#12763](https://github.com/super-productivity/super-productivity/pull/12763) Update Axios to 1.23.0 for the development server readiness check. @dependabot
+- [#12667](https://github.com/super-productivity/super-productivity/pull/12667) Open the keyboard from Android quick add. @DanielHabenicht
+- [#12643](https://github.com/super-productivity/super-productivity/pull/12643) Remove the unused year difference helper. @JxnLexn
+- [#11809](https://github.com/super-productivity/super-productivity/pull/11809) Hide mobile add on views without tasks. @tiliakoos · [#8828](https://github.com/super-productivity/super-productivity/issues/8828)
+- [#11219](https://github.com/super-productivity/super-productivity/pull/11219) Restore touch focus when the mobile drawer closes. @BlackCube4
+- [#11194](https://github.com/super-productivity/super-productivity/pull/11194) Add a Dutch date and time format. @flying-dutch-dev
+- [#11175](https://github.com/super-productivity/super-productivity/pull/11175) Keep a draggable window handle at narrow widths. @x-labb · [#9843](https://github.com/super-productivity/super-productivity/issues/9843)
+
+### Original 69 contributions
 
 - [#12659](https://github.com/super-productivity/super-productivity/pull/12659) feat(plugins): expose read-only menuTree in PluginAPI.getAppState()
 - [#12656](https://github.com/super-productivity/super-productivity/pull/12656) feat(tasks): mark selected tasks as won't do in the bulk menu

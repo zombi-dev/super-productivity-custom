@@ -683,12 +683,19 @@ export class AddTaskBarComponent implements AfterViewInit, OnInit, OnDestroy {
         return;
       }
       const state = this.stateService.state();
+      if (state.isDone && !state.cleanText?.trim()) return;
       const title = state.cleanText || inputText.trim();
       if (!title) return;
-      const newTagIds =
-        this.hasNewTags() && (await this._confirmNewTags())
-          ? await this._createNewTags(state.newTagTitles)
-          : [];
+      let newTagIds: string[] = [];
+      if (this.hasNewTags()) {
+        // Cancel keeps the input as typed so a mistyped tag can be fixed;
+        // saving anyway applied the rest, such as a schedule, and moved the
+        // task out of view (#11917).
+        if (!(await this._confirmNewTags())) {
+          return;
+        }
+        newTagIds = await this._createNewTags(state.newTagTitles);
+      }
 
       const additionalFields = this.additionalFields();
       const taskData: Partial<TaskCopy> = {
@@ -701,6 +708,7 @@ export class AddTaskBarComponent implements AfterViewInit, OnInit, OnDestroy {
         ]),
         // needs to be 0
         timeEstimate: state.estimate || 0,
+        ...(state.isDone ? { isDone: true, doneOn: Date.now() } : {}),
         attachments: [
           ...(state.attachments.length > 0
             ? state.attachments

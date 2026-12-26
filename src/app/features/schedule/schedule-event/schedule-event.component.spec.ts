@@ -429,16 +429,18 @@ describe('ScheduleEventComponent – isReferenceCalendar', () => {
         expect(component._resizeHeight()).toBe('');
       });
 
-      const resizeBy = (
-        getDeltaY: (startHeight: number) => number,
-        event = makeTaskScheduleEvent(),
-      ): MockStore => {
+      const resizeBy = (rows: number, event: ScheduleEvent): MockStore => {
         placeOnGrid();
         const store = TestBed.inject(MockStore);
         spyOn(store, 'dispatch');
         fixture.componentRef.setInput('event', event);
         fixture.detectChanges();
-        const deltaY = getDeltaY(fixture.nativeElement.offsetHeight);
+        // The fixture has no grid layout. A one-row event on the real grid
+        // fills its 10px row apart from the gap below it.
+        const host = fixture.nativeElement as HTMLElement;
+        const gap = parseFloat(getComputedStyle(host).marginBottom);
+        spyOnProperty(host, 'offsetHeight').and.returnValue(10 - gap);
+        const deltaY = rows * 10;
         const handle = fixture.nativeElement.querySelector('.resize-handle');
         handle.dispatchEvent(
           new MouseEvent('mousedown', { bubbles: true, cancelable: true, clientY: 100 }),
@@ -477,13 +479,13 @@ describe('ScheduleEventComponent – isReferenceCalendar', () => {
       };
 
       it('should leave an overrun task the dropped length as its time left', () => {
-        // dropped 54px tall: with the 6px gap below it, six 10px rows
-        const store = resizeBy((startHeight) => 54 - startHeight, makeOverrunTaskEvent());
+        // A one-row block grows by five rows. The gap below it is part of the row.
+        const store = resizeBy(5, makeOverrunTaskEvent());
         expectSavedEstimate(store, 75 + 30);
       });
 
       it('should leave an overrun task alone when its block is dragged shorter', () => {
-        const store = resizeBy(() => -10, makeOverrunTaskEvent());
+        const store = resizeBy(-1, makeOverrunTaskEvent());
         expect(store.dispatch).not.toHaveBeenCalled();
       });
 
@@ -493,7 +495,7 @@ describe('ScheduleEventComponent – isReferenceCalendar', () => {
           ...makeOverrunTaskEvent(SVEType.Task, { timeSpent: 57.25 * 60000 }),
           timeLeftInHours: 2 / 60,
         };
-        const store = resizeBy((startHeight) => 54 - startHeight, event);
+        const store = resizeBy(5, event);
         expectSavedEstimate(store, 57.25 + 30);
       });
 
@@ -506,7 +508,7 @@ describe('ScheduleEventComponent – isReferenceCalendar', () => {
           // booked two hours ago for one hour: its block sits at its booked end
           const dueWithTime = now - 7200000;
           const event = makeOverrunTaskEvent(SVEType.ScheduledTask, { dueWithTime });
-          const store = resizeBy((startHeight) => 54 - startHeight, event);
+          const store = resizeBy(5, event);
           expectSavedEstimate(store, 120 + 30);
 
           const { start, end } = getScheduledTaskInterval(
@@ -535,13 +537,15 @@ describe('ScheduleEventComponent – isReferenceCalendar', () => {
       it('should not count the gap below a one-row block as a resize', () => {
         placeOnGrid();
         const handle = getHandle();
+        const original = component.style();
         spyOnProperty(fixture.nativeElement, 'offsetHeight').and.returnValue(9);
         handle.dispatchEvent(
           new MouseEvent('mousedown', { bubbles: true, cancelable: true, clientY: 100 }),
         );
         document.dispatchEvent(new MouseEvent('mousemove', { clientY: 101 }));
 
-        expect(component._resizeHeight()).toBe('9px');
+        expect(component.style()).toBe(original);
+        expect(component._resizeHeight()).toBe('');
       });
 
       it('should save the dragged duration even before the new height is rendered', () => {

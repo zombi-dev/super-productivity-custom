@@ -28,6 +28,7 @@ interface GithubConfig {
   filterUsername?: string;
   backlogQuery?: string;
   includePullRequests?: boolean;
+  isAddSubTasks?: boolean;
 }
 
 interface GithubUser {
@@ -65,6 +66,7 @@ interface GithubIssueResponse {
   assignee: GithubUser | null;
   labels: (string | GithubLabel)[];
   milestone: GithubMilestone | null;
+  parent_issue_url?: string;
   pull_request?: { html_url: string };
 }
 
@@ -94,13 +96,52 @@ const parseRepo = (config: GithubConfig): { owner: string; repo: string } => {
 const getApiBaseUrl = (config: GithubConfig): string =>
   (config.apiBaseUrl || '').trim().replace(/\/+$/, '') || DEFAULT_API_BASE;
 
-const mapSearchResult = (issue: GithubIssueResponse): PluginSearchResult => ({
-  id: String(issue.number),
-  title: `#${issue.number} ${issue.title}`,
-  url: issue.html_url,
-  status: issue.state,
-  assignee: issue.assignee?.login,
-});
+const getIssueNumberForRepo = (
+  issueUrl: string | undefined,
+  cfg: GithubConfig,
+): string | undefined => {
+  if (!issueUrl) {
+    return undefined;
+  }
+  try {
+    const url = new URL(issueUrl);
+    if (url.origin !== new URL(getApiBaseUrl(cfg)).origin) return undefined;
+    const pathParts = url.pathname.split('/').filter(Boolean);
+    const issuesIndex = pathParts.lastIndexOf('issues');
+    const reposIndex = pathParts.lastIndexOf('repos', issuesIndex);
+    const issueNumber = pathParts[issuesIndex + 1];
+    if (
+      reposIndex < 0 ||
+      reposIndex + 3 !== issuesIndex ||
+      !/^\d+$/.test(issueNumber || '')
+    ) {
+      return undefined;
+    }
+    const { owner, repo } = parseRepo(cfg);
+    return pathParts[reposIndex + 1].toLowerCase() === owner.toLowerCase() &&
+      pathParts[reposIndex + 2].toLowerCase() === repo.toLowerCase()
+      ? issueNumber
+      : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+const mapSearchResult = (
+  issue: GithubIssueResponse,
+  cfg: GithubConfig,
+): PluginSearchResult => {
+  const parentId =
+    cfg.isAddSubTasks && getIssueNumberForRepo(issue.parent_issue_url, cfg);
+  return {
+    id: String(issue.number),
+    title: `#${issue.number} ${issue.title}`,
+    url: issue.html_url,
+    status: issue.state,
+    assignee: issue.assignee?.login,
+    ...(parentId ? { parentId } : {}),
+  };
+};
 
 const isAuthOrNotFoundError = (err: unknown): boolean => {
   if (typeof err === 'object' && err !== null && 'status' in err) {
@@ -134,7 +175,7 @@ const searchFirstPage = async (
   http: PluginHttp,
 ): Promise<PluginSearchResult[]> => {
   const response = await getSearchPage(cfg, query, 1, http);
-  return (response.items || []).map(mapSearchResult);
+  return (response.items || []).map((issue) => mapSearchResult(issue, cfg));
 };
 
 const searchAllPages = async (
@@ -156,7 +197,7 @@ const searchAllPages = async (
     }
   }
 
-  return all.map(mapSearchResult);
+  return all.map((issue) => mapSearchResult(issue, cfg));
 };
 
 registerIssueProvider({
@@ -204,6 +245,12 @@ registerIssueProvider({
       key: 'includePullRequests',
       type: 'checkbox' as const,
       label: t('CFG.INCLUDE_PULL_REQUESTS'),
+      advanced: true,
+    },
+    {
+      key: 'isAddSubTasks',
+      type: 'checkbox' as const,
+      label: t('CFG.IMPORT_SUB_ISSUES'),
       advanced: true,
     },
   ],
@@ -325,6 +372,33 @@ registerIssueProvider({
       (cfg.token ? 'sort:updated state:open assignee:@me' : 'sort:updated state:open');
     const typeFilter = cfg.includePullRequests ? '' : ' is:issue';
     return searchAllPages(cfg, `repo:${owner}/${repo}${typeFilter} ${query}`, http);
+  },
+
+  async getSubTasks(
+    issueId: string,
+    config: Record<string, unknown>,
+    http: PluginHttp,
+  ): Promise<PluginSearchResult[]> {
+    const cfg = asConfig<GithubConfig>(config);
+    if (!cfg.isAddSubTasks) return [];
+    const { owner, repo } = parseRepo(cfg);
+    const subIssues: GithubIssueResponse[] = [];
+    for (let page = 1; page <= MAX_PAGES; page++) {
+      const pageIssues = await http.get<GithubIssueResponse[]>(
+        `${getApiBaseUrl(cfg)}/repos/${owner}/${repo}/issues/${issueId}/sub_issues?per_page=${PER_PAGE}&page=${page}`,
+      );
+      const issues = pageIssues || [];
+      subIssues.push(...issues);
+      if (issues.length < PER_PAGE) {
+        break;
+      }
+    }
+    return subIssues
+      .filter((issue) => getIssueNumberForRepo(issue.url, cfg) === String(issue.number))
+      .map((issue) => ({
+        ...mapSearchResult(issue, cfg),
+        parentId: String(issueId),
+      }));
   },
 
   issueDisplay: [

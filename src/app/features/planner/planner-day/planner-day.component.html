@@ -4,7 +4,12 @@
       <mat-icon inline="true">wb_sunny</mat-icon>
     }
     {{ dayLabel() }}
-    <span class="date">{{ day.dayDate | shortDate2 }}</span>
+    <planner-date-jump
+      class="date"
+      [visibleDayDate]="day.dayDate"
+      (dateSelected)="dateSelected.emit($event)"
+      >{{ day.dayDate | shortDate2 }}</planner-date-jump
+    >
   </div>
   <!--<div class="day-estimate">{{ day.timeEstimate |roundDuration|msToString }}</div>-->
 

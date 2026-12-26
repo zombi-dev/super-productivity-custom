@@ -1,5 +1,8 @@
 import { environment } from '../../../environments/environment';
-import { DEFAULT_FOCUS_MODE_SOUND_VOLUME } from '../focus-mode/focus-mode.model';
+import {
+  DEFAULT_FOCUS_MODE_SOUND_VOLUME,
+  DEFAULT_PREPARATION_DURATION_SECONDS,
+} from '../focus-mode/focus-mode.model';
 import {
   HAS_OFFICIAL_ONEDRIVE_CLIENT_ID,
   OFFICIAL_ONEDRIVE_CLIENT_ID,
@@ -50,12 +53,14 @@ export const DEFAULT_GLOBAL_CONFIG: GlobalConfigState = {
     isMarkdownFormattingInNotesEnabled: true,
     notesTemplate: defaultTaskNotesTemplate,
     priorityIconPreset: 'chevrons',
+    isOpenDetailsOnClick: false,
   },
   misc: {
     isConfirmBeforeExit: false,
     isConfirmBeforeExitWithoutFinishDay: true,
     isMinimizeToTray: false,
     isHideNavTaskCount: false,
+    isKeepCompletedInPlace: false,
     isShowDueTaskBadge: false,
     isCheckForUpdates: true,
     isTrayShowCurrentCountdown: true,
@@ -119,6 +124,7 @@ export const DEFAULT_GLOBAL_CONFIG: GlobalConfigState = {
   focusMode: {
     isSkipPreparation: false,
     isShowPreparation: false,
+    preparationDuration: DEFAULT_PREPARATION_DURATION_SECONDS,
     isPlayTick: false,
     focusModeSound: 'off',
     focusModeSoundVolume: DEFAULT_FOCUS_MODE_SOUND_VOLUME,
@@ -165,6 +171,7 @@ export const DEFAULT_GLOBAL_CONFIG: GlobalConfigState = {
     goToScheduledView: 'Shift+S',
     goToPlanner: 'Shift+L',
     goToTimeline: 'Shift+T',
+    goToInbox: 'Shift+I',
     // goToDailyAgenda: null,
     // goToFocusMode: 'Shift+F',
     goToSettings: null,
