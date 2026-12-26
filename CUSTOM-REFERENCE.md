@@ -105,6 +105,7 @@ Use Node 22, npm and the prerequisites in [the upstream contributor guide](CONTR
 - For the APK, set up the Android SDK and JDK 21. After the web build, run `npm run sync:android`, then `cd android && ./gradlew assembleFdroidRelease`. Supply `RELEASE_KEYSTORE_PATH`, `RELEASE_KEYSTORE_ALIAS`, `RELEASE_KEYSTORE_PASSWORD` and `RELEASE_KEY_PASSWORD` from private storage.
 - Run `npm run buildFrontend:prod:es6` and `npm run electron:build` for the desktop renderer and main process. Run `npx electron-builder --linux dir --win dir --x64 --publish never` for unpacked distributions. The desktop renderer has its own base URL so reloading a deep link works.
 - Run `npm run quiet -- typecheck`, `npm run quiet -- test:electron` and `npm run quiet -- packages:test`. The packaged MCP test in `e2e/electron/assistant-access-smoke.cjs` requires an isolated test profile and a free loopback port 3876. The two-client sync test is in `e2e/tests/sync/supersync-parallel-timers.spec.ts` and uses a disposable SuperSync server.
+- To check the timer totals on an official client, run `scripts/fetch-released-client-assets.sh .tmp/released-clients v20.4.0`. Then run `COMPAT_OLD_ASSETS=$PWD/.tmp/released-clients/v20.4.0 npm run quiet -- e2e:supersync:file e2e/tests/sync/supersync-parallel-timers.spec.ts --retries=0`. Without `COMPAT_OLD_ASSETS`, both devices use the fork.
 
 ## Included upstream contributions
 

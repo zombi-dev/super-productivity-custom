@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { ImportPage } from '../../pages/import.page';
 import { test, expect } from '../../fixtures/supersync.fixture';
+import { serveReleasedClientAssets } from '../../utils/released-client-assets';
 import {
   createTestUser,
   getSuperSyncConfig,
@@ -39,6 +40,7 @@ test('@supersync parallel timers sync both totals once, including a primary hand
   const config = getSuperSyncConfig(await createTestUser(testRunId));
   const a = await createSimulatedClient(browser, baseURL!, 'A', testRunId);
   let b: SimulatedE2EClient | undefined;
+  let released: Awaited<ReturnType<typeof serveReleasedClientAssets>> | undefined;
   try {
     await a.sync.setupSuperSync(config);
     const first = 'First-' + testRunId;
@@ -64,7 +66,15 @@ test('@supersync parallel timers sync both totals once, including a primary hand
     const recorded = await totals(a, [first, second]);
     expect(recorded[0]).toBeGreaterThan(0);
     expect(recorded[1]).toBeGreaterThan(0);
-    b = await createSimulatedClient(browser, baseURL!, 'B', testRunId);
+    // The receiver only needs ordinary tracked-time ops. Exercise that contract
+    // against a published client when its unmodified bundle is available.
+    const assets = process.env.COMPAT_OLD_ASSETS;
+    if (assets) {
+      released = await serveReleasedClientAssets({ old: assets, new: assets }, 0);
+    }
+    b = await createSimulatedClient(browser, released?.url ?? baseURL!, 'B', testRunId, {
+      serviceWorkers: released ? 'block' : 'allow',
+    });
     await b.sync.setupSuperSync(config);
     await b.sync.syncAndWait();
     await waitForTask(b.page, first);
@@ -74,6 +84,7 @@ test('@supersync parallel timers sync both totals once, including a primary hand
     expect(await totals(b, [first, second])).toEqual(recorded);
   } finally {
     if (b) await closeClient(b);
+    await released?.close();
     await closeClient(a);
   }
 });
