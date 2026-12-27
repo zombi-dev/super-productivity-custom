@@ -1,15 +1,15 @@
 name: 🚨 Bug Report
 description: Report a bug you encountered.
 title: '🚨 '
-type: Bug
+labels: ['bug']
 
 body:
   - type: input
     id: environment-version
     attributes:
       label: Version Used
-      description: Version number and package type (e.g., exe, snap, deb, installer).
-      placeholder: "e.g. 'v7.12.0 snap' or 'v2.2.1 firefox'"
+      description: Include the custom release, platform and package type.
+      placeholder: '20.4.0-custom.2, Windows 11, portable ZIP'
     validations:
       required: true
 
@@ -60,8 +60,8 @@ body:
     id: console-output
     attributes:
       label: Console Output
-      description: Is there any output if you press `Ctrl+Shift+i` (or `Cmd+Alt+i` on Mac) and check the 'Console' tab? If so, please paste it here.
-      placeholder: 'Paste any relevant console logs here...'
+      description: Public report. Remove task content, file paths, access keys and sync credentials. Never attach your backup.
+      placeholder: 'Only the relevant error, with private information removed'
       render: shell # Use 'shell' or 'log' for better formatting of code/logs
     validations:
       required: false
@@ -72,5 +72,4 @@ body:
       label: Documentation
       description: Optionally, indicate whether documentation updates are needed.
       options:
-        - label: The [documentation](https://super-productivity.com/docs/) is unclear or incorrect for this case.
-        - label: There should be a note added to the [documentation](https://super-productivity.com/docs/) for this case.
+        - label: The [custom guide](https://github.com/zombi-dev/super-productivity-custom/blob/master/CUSTOM.md) needs an update for this case.

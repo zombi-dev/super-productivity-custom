@@ -1,18 +1,14 @@
 name: 💡 Feature Request
-description: Propose a concrete, well-defined change. Rough ideas go to Discussions > Ideas.
+description: Propose a change to Super Productivity Custom.
 title: '💡 '
-type: Feature
+labels: ['enhancement']
 
 body:
   - type: markdown
     attributes:
       value: |
-
-        🤝 Thank you for taking the time to fill out this feature request fully! This will help a lot to communicate what this is about and focus the discussion.
-
-        ⚠️ Please make sure that there is no similar feature request opened up already by searching the issues in this repository!
-
-        💬 Issues are for concrete, well-scoped requests someone could pick up and build. Early ideas and "would it make sense if…" questions belong in [Discussions → Ideas](https://github.com/super-productivity/super-productivity/discussions/categories/ideas), and plugin ideas in [Plug-ins](https://github.com/super-productivity/super-productivity/discussions/categories/plug-ins). Once an idea has support and a clear shape, it becomes an issue.
+        Search [existing requests](https://github.com/zombi-dev/super-productivity-custom/issues) first.
+        Describe one workflow and how the change would help. Use sample tasks so the report is safe to share publicly.
 
   - type: textarea
     id: problem-statement

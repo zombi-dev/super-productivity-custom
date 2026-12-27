@@ -17,7 +17,7 @@
 
 ## Checklist
 
-- [ ] I have included relevant changes to the documentation/[wiki](https://github.com/super-productivity/super-productivity/tree/master/docs/wiki).
+- [ ] I updated the [custom guide](https://github.com/zombi-dev/super-productivity-custom/blob/master/CUSTOM.md) or other relevant documentation.
 - [ ] I have run `npm run checkFile` on changed `.ts`/`.scss` files
 - [ ] I have added tests for my changes (if applicable)
 - [ ] Existing tests still pass

@@ -13,7 +13,7 @@ The fork also includes [glob 15.0.9](https://github.com/zombi-dev/super-producti
 
 ## Upstream commit reviews
 
-The [Linux timer](tools/upstream-sync/super-productivity-upstream.timer) checks the public repository’s `master` branch once a minute while the computer is awake and online.
+The maintainer’s [Linux timer](tools/upstream-sync/super-productivity-upstream.timer) checks the original project’s `master` branch once a minute while the computer is awake and online. Installing Super Productivity Custom does not install this watcher.
 When the commit changes, the [watcher](tools/upstream-sync/watch.sh) uses the existing GitHub CLI login to start the [sync workflow](https://github.com/zombi-dev/super-productivity-custom/actions/workflows/upstream-sync.yml).
 The workflow fetches the latest commit and its history. Several commits arriving between checks go into one review together.
 
@@ -90,16 +90,16 @@ For paginated responses, follow `nextOffset` until it is null. Each edit in `bul
 
 ## Release packages
 
-Desktop builds skip the upstream update check and Windows installer. Get updates from the [private releases](https://github.com/zombi-dev/super-productivity-custom/releases/latest).
+Desktop builds skip the upstream update check and Windows installer. Get updates from the [custom releases](https://github.com/zombi-dev/super-productivity-custom/releases/latest). Each release includes `SHA256SUMS` for [verifying the four packages](README.md#download).
 
 - **Linux x64** — Extract the archive into its own directory. Run `./superproductivity`. Keep the Wayland helper with the executable. A distribution using system Electron can also place the helper next to `app.asar`.
-- **Windows x64** — Extract the full ZIP before launching `Super Productivity.exe`. This portable executable is unsigned. Check the SHA-256 digest against the private release.
+- **Windows x64** — Extract the full ZIP before launching `Super Productivity.exe`. This portable executable is unsigned.
 - **Android** — Install the signed APK. Its application ID ends in `.custom` so it can coexist with the original. It starts with separate local storage. Use the same signing key for upgrades.
 - **Web** — Extract the web ZIP and serve that directory from localhost or an HTTPS origin. Each browser origin has its own profile. Opening the HTML directly from disk will not provide a working service worker.
 
 ## Build from source
 
-Use Node 22, npm and the prerequisites in [the upstream contributor guide](CONTRIBUTING.md). Install dependencies with `npm ci`. A Linux desktop build also needs Rust for the Wayland helper.
+Use Node.js 22 and npm. Install dependencies with `npm ci`. A Linux desktop build also needs Rust for the Wayland helper. See [contributing](CONTRIBUTING.md) for development and testing guidance.
 
 - Run `npm run buildFrontend:prodWeb` for the static client in `dist/browser`.
 - For the APK, set up the Android SDK and JDK 21. After the web build, run `npm run sync:android`, then `cd android && ./gradlew assembleFdroidRelease`. Supply `RELEASE_KEYSTORE_PATH`, `RELEASE_KEYSTORE_ALIAS`, `RELEASE_KEYSTORE_PASSWORD` and `RELEASE_KEY_PASSWORD` from private storage.
@@ -256,6 +256,6 @@ The following 54 contributions include adaptations to the current app. Issue lin
 ## Related
 
 - [Custom user guide](CUSTOM.md)
-- [Private builds and checksums](https://github.com/zombi-dev/super-productivity-custom/releases/latest)
+- [Downloads and checksums](https://github.com/zombi-dev/super-productivity-custom/releases/latest)
 - [Native tool permissions](electron/mcp/mcp-tools.ts) and [workspace operations](electron/mcp/workspace-tools.ts)
 - [Parallel timer behavior](src/app/features/tasks/parallel-timers.ts) and [two-client sync test](e2e/tests/sync/supersync-parallel-timers.spec.ts)

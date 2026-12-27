@@ -1,5 +1,7 @@
 # Release and publishing runbook
 
+> This runbook describes the original Super Productivity project. For Super Productivity Custom, see [release packages and build commands](../CUSTOM-REFERENCE.md#release-packages).
+
 > **Status:** Maintained
 >
 > **Last verified against workflows:** 2026-09-12
@@ -142,7 +144,7 @@ Windows installations update themselves from the published release
 ([`electron/self-update.ts`](../electron/self-update.ts)): the `vX.Y.Z` tag and the
 asset `Super-Productivity-Setup.exe`, signed as `CN=SignPath Foundation`, are what
 released versions look for. If one of these changes, released versions send their
-users to the download page. [`windows-self-update.yml`](../.github/workflows/windows-self-update.yml)
+users to the download page. The upstream [`windows-self-update.yml`](https://github.com/super-productivity/super-productivity/blob/6104ba7bb7abc7e4e5a256ad0e139d5fed6ef0f8/.github/workflows/windows-self-update.yml)
 updates an installed build of a branch to the newest published release.
 
 ## What publishing the GitHub release triggers

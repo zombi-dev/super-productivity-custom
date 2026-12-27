@@ -1,33 +1,21 @@
-:hearts: :hearts::hearts: :hearts::hearts: :hearts::hearts: :hearts::hearts: :hearts::hearts:
+# Contribute to Super Productivity Custom
 
-Welcome you awesome human being! You want to contribute to this repository? This is gonna be great!
+Use [this repository’s issues](https://github.com/zombi-dev/super-productivity-custom/issues/new/choose) for the custom packages, parallel timers and extended MCP tools. If you can reproduce the same problem in an unmodified release, link the [upstream issue](https://github.com/super-productivity/super-productivity/issues) so both projects can follow the fix.
 
-If you want to discuss something private, please write an email to contact@super-productivity.com.
+Include the version, platform, expected result and shortest steps you can reproduce with sample tasks. Remove personal details from screenshots and logs. Keep backups, sync credentials and assistant keys private. See the [security policy](SECURITY.md) for vulnerability reports.
 
-### Code of conduct
+## Run a development build
 
-Don't be a d\*\*\*!
+Follow the [web setup](README.md#build-and-contribute) with Node.js 22. For desktop development, leave the frontend running and run `npm start` in a second terminal. Linux needs Rust for the Wayland idle helper.
 
-### Options for contributing
+Use a separate test account or profile with sample data. Close any desktop app using the same profile before starting another build. See the [technical reference](CUSTOM-REFERENCE.md#build-from-source) for packaging, desktop MCP checks and two-client sync tests.
 
-In case you want to contribute, but you wouldn't know how, here are some suggestions:
+## Send a change
 
-1. **Spread the word:** More users means more people testing and contributing to the app which in turn means better stability and possibly more and better features. You can vote for Super Productivity on [Slant](https://www.slant.co/topics/14021/viewpoints/7/~productivity-tools-for-linux~super-productivity), [Product Hunt](https://www.producthunt.com/posts/super-productivity), [Softpedia](https://www.softpedia.com/get/Office-tools/Diary-Organizers-Calendar/Super-Productivity.shtml) or on [AlternativeTo](https://alternativeto.net/software/super-productivity/), you can [tweet about it](https://twitter.com/intent/tweet?text=I%20like%20Super%20Productivity%20%20https%3A%2F%2Fsuper-productivity.com), share it on [LinkedIn](http://www.linkedin.com/shareArticle?mini=true&url=https://super-productivity.com&title=I%20like%20Super%20Productivity&), [reddit](http://www.reddit.com/submit?url=https%3A%2F%2Fsuper-productivity.com&title=I%20like%20Super%20Productivity) or any of your favorite social media platforms. Every little bit helps!
+1. Branch from `master`. Keep the change focused and include a test that demonstrates the behavior.
+2. For synced state, read the [contributor sync model](docs/sync-and-op-log/contributor-sync-model.md) first. Check replay and compatibility with the original client.
+3. Run `npm run quiet -- checkFile <files>` for changed TypeScript and SCSS files. Run `npm run quiet -- test:affected` for Angular changes, `npm run quiet -- test:electron` for desktop changes and the [package checks](packages/README.md#validation) for any package you edit.
+4. Update the [user guide](CUSTOM.md) or [technical reference](CUSTOM-REFERENCE.md) when behavior changes. Follow the [commit format](.github/CONTRIBUTING.md#commit-message-format).
+5. In your pull request, describe what changed, which platforms you tested and any checks you couldn’t run. Credit the original author and link the source when adapting an upstream contribution.
 
-2. **Provide a Pull Request:** Here is a list of [the most popular community requests](https://github.com/super-productivity/super-productivity/issues?q=is%3Aissue+is%3Aopen+sort%3Areactions-%2B1-desc) and here some info on **[how to run the development build](https://super-productivity.com/docs/contributing/run-the-development-server/)**. Please make sure that you're following the commit message format documented in [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md#commit-message-format) and to also include the issue number in your commit message, if you're fixing a particular issue (e.g.: `feat: add nice feature #31`). If your change touches synced state (effects, reducers, bulk dispatches), read the [Contributor Sync Model](docs/sync-and-op-log/contributor-sync-model.md) first — one invariant, partly lint-enforced.
-
-3. **[Answer questions](https://github.com/super-productivity/super-productivity/discussions)**: You know the answer to another user's problem? Share your knowledge!
-
-4. **[Provide your opinion](https://github.com/super-productivity/super-productivity/issues?q=is%3Aissue+is%3Aopen+sort%3Areactions-%2B1-desc+label%3A%22community+feedback+wanted%22):** Some community suggestions are controversial. Your input might be helpful even if it is just an up- or down-vote.
-
-5. **[Provide a more refined UI spec for existing feature requests](https://github.com/super-productivity/super-productivity/issues?q=is%3Aissue+is%3Aopen+label%3A%22needs+concept+and%2For+ui+spec%22)**
-
-6. **[Report bugs](https://github.com/super-productivity/super-productivity/issues/new)**
-
-7. **[Make a feature or improvement request](https://github.com/super-productivity/super-productivity/issues/new)**: Something can be done better? Something essential missing? Let us know!
-
-8. **[Translations](docs/TRANSLATING.md)**: You don't have to be programmer to help. See our [translation guide](docs/TRANSLATING.md) for details on how to contribute translations.
-
-9. **[Sponsor the project](https://github.com/sponsors/johannesjo)**
-
-:hearts: :hearts::hearts: :hearts::hearts: :hearts::hearts: :hearts::hearts: :hearts::hearts:
+For shared features, translations and community discussions, see [contributing to Super Productivity](https://github.com/super-productivity/super-productivity/blob/master/CONTRIBUTING.md).

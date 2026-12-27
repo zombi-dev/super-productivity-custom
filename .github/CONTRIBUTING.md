@@ -1,6 +1,6 @@
-# Thank you for considering to contribute!
+# Contributing to Super Productivity Custom
 
-I love Super Productivity. It's my favorite side project and I use it every day to plan my tasks and to track my time. I need your help!
+Start with the [custom build and testing guide](../CONTRIBUTING.md). The [original Super Productivity project](https://github.com/super-productivity/super-productivity) maintains the features shared by both editions.
 
 ## Things that would help
 

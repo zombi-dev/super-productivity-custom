@@ -1,12 +1,12 @@
 blank_issues_enabled: false
 
 contact_links:
-  - name: Read the docs
+  - name: Super Productivity Custom guide
+    url: https://github.com/zombi-dev/super-productivity-custom/blob/master/CUSTOM.md
+    about: Set up parallel timers, desktop MCP, planning and sync.
+  - name: Download the custom edition
+    url: https://github.com/zombi-dev/super-productivity-custom/releases/latest
+    about: Linux, Windows, Android and self-hosted web packages with SHA-256 checksums.
+  - name: Original Super Productivity documentation
     url: https://super-productivity.com/docs/
-    about: Guides and reference for setup, sync, integrations and shortcuts. Most how-to questions are answered here.
-  - name: Ask a question
-    url: https://github.com/super-productivity/super-productivity/discussions/categories/q-a
-    about: Please ask and answer questions here.
-  - name: Submit an idea
-    url: https://github.com/super-productivity/super-productivity/discussions/categories/ideas
-    about: A rough idea you want to discuss first. Open a feature request only for a concrete, well-defined change.
+    about: Guides for features shared with the original app.

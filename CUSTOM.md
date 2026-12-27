@@ -215,7 +215,7 @@ In the issue panel and notes, icon buttons have descriptive labels for screen re
 ### Before changing installations
 
 1. In your current app, open **Settings → Sync & Backup → Import/Export** and choose **Export Data**. Keep the full JSON backup somewhere safe. The anonymized export is for troubleshooting.
-2. Let sync finish. Quit the desktop app completely, including its tray icon, before starting the other edition. Keep a copy of the closed profile if you are switching desktop packages.
+2. Let sync finish on every device. Quit the desktop app completely, including its tray icon, before starting the other edition. Keep a copy of the closed profile if you are switching desktop packages.
 3. Open the new edition. Check a familiar project, a recent note and a task’s recorded time. If you see an empty workspace, check the profile and the sync account before making changes.
 
 **Import from File replaces the current data and settings.** Use it to restore a backup deliberately. If the workspace already exists on your sync provider, connect to that provider and choose to download the existing data when prompted. Avoid uploading an empty workspace over a populated one.
@@ -228,19 +228,21 @@ In the issue panel and notes, icon buttons have descriptive labels for screen re
 
 ### Continue on another device
 
+Before using **Finish Day** or archiving a task, let every device finish syncing. Archiving can discard changes such as notes or tracked time that another device hasn’t synced yet ([upstream #12930](https://github.com/super-productivity/super-productivity/issues/12930)).
+
 With SuperSync, look for the other device’s tracking indicator in the header while this device is idle. Select its **Continue here** play button to start the primary task locally. If the button is missing, let the task sync to this device first. Check the old device before leaving it offline, especially if you were tracking more than one task.
 
 You can view recorded time in the original app. To start a group of timers or use the extended assistant controls again, open the custom edition. Enable assistant access separately on each desktop you want to use.
 
 ## Recognize the smaller changes
 
-- Hover over a task and its time stays visible. Scheduled dates, subtask totals and the Today sun have space beside their icons. The Today icon alignment fix is in the current source and the updated Linux installation. The first downloadable release predates that fix.
+- Hover over a task and its time stays visible. Scheduled dates, subtask totals and the Today sun have space beside their icons.
 - With animations off, a completed checkbox appears immediately. Hidden completed subtasks take one line. Archiving finished tasks leaves an unrelated running timer alone.
 - Click an icon field or start typing to see suggestions. When you create a new tag from a title, the confirmation gets keyboard focus. Search handles letters with combining marks more consistently.
 - Success messages use the color set by your theme. Bringing the desktop window back keeps the size you chose.
 
 ## Related
 
-- [Private downloads and checksums](https://github.com/zombi-dev/super-productivity-custom/releases/latest)
+- [Downloads and checksums](https://github.com/zombi-dev/super-productivity-custom/releases/latest)
 - [Builds, assistant tools and the complete list of included changes](CUSTOM-REFERENCE.md)
 - [How the fork checks for new upstream commits](CUSTOM-REFERENCE.md#upstream-commit-reviews)

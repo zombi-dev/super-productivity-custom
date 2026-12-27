@@ -1,7 +1,7 @@
-# Security Policy
+# Report a security vulnerability
 
-I am a web developer with a frontend focus and no security expert. I tried to follow the best practices as much as possible and I update electron often, but I can offer no guarantees. Any help with this subject by more dedicated experts would be very much appreciated!
+For Super Productivity Custom, [send a private report to this repository](https://github.com/zombi-dev/super-productivity-custom/security/advisories/new). Include the affected release, platform, impact and steps to reproduce with sample data.
 
-## Reporting a Vulnerability
+Keep sensitive details out of public issues and pull requests. Remove access keys, sync credentials, backups and personal task content from reports. If an assistant key was exposed, use **Replace access key** in the desktop assistant settings and update trusted clients.
 
-Please report any vulnerabilities using the [form here on github](https://github.com/super-productivity/super-productivity/security/advisories/new).
+If the original Super Productivity app is also affected, [report it privately to the upstream maintainers](https://github.com/super-productivity/super-productivity/security/advisories/new).
