@@ -16,7 +16,7 @@
 <p align="center">
   <a href="#download"><strong>Download</strong></a> ·
   <a href="#custom-features">Features</a> ·
-  <a href="#screenshots">Screenshots</a> ·
+  <a href="#screenshots">Gallery</a> ·
   <a href="CUSTOM.md">Guide</a>
 </p>
 
