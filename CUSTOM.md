@@ -211,7 +211,7 @@ Open **Habits** and select the **History** clock beside **Today**. Hover over a 
 
 For a timed habit, choose a **Habit goal reached sound** under **Settings → Tasks → Sound**. It plays when you reach the goal or the countdown ends. On desktop and web, allow notifications if you want an alert while another window has focus.
 
-If you count the same habit on several devices, sync before switching devices. In **20.4.0-custom.2**, two offline counts can overwrite each other. [Check which builds add the counts together](CUSTOM-REFERENCE.md#after-2040-custom2).
+To count the same habit offline on two devices, install **20.4.0-custom.3** on both. Tap the counter in the header. If you tap twice on your phone and once on your computer, syncing adds three to the total. The checkmark in the habit grid still switches between zero and one. [Sync before editing a habit or counting on a third device](CUSTOM-REFERENCE.md#habit-counts-on-two-devices).
 
 To review work across projects, check the **Activity Heatmap**. A task counts when it is complete or has time recorded for that day. An untouched open task with zero time no longer makes a day look active.
 

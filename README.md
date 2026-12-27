@@ -36,19 +36,19 @@ Each task gets the full interval. A 10-minute call during a 30-minute render add
 
 ## Download
 
-**20.4.0-custom.2** · [Release notes](https://github.com/zombi-dev/super-productivity-custom/releases/tag/v20.4.0-custom.2) · [All versions](https://github.com/zombi-dev/super-productivity-custom/releases)
+**20.4.0-custom.3** · [Release notes](https://github.com/zombi-dev/super-productivity-custom/releases/tag/v20.4.0-custom.3) · [All versions](https://github.com/zombi-dev/super-productivity-custom/releases)
 
 | Download                                                                                                                                                                       | First launch                                                                         |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| [**Linux x64** (TAR.GZ)](https://github.com/zombi-dev/super-productivity-custom/releases/download/v20.4.0-custom.2/Super-Productivity-Custom-20.4.0-custom.2-linux-x64.tar.gz) | Run `superproductivity` from the extracted folder.                                   |
-| [**Windows x64** (ZIP)](https://github.com/zombi-dev/super-productivity-custom/releases/download/v20.4.0-custom.2/Super-Productivity-Custom-20.4.0-custom.2-windows-x64.zip)   | Extract everything and run `Super Productivity.exe`. The portable build is unsigned. |
-| [**Android** (APK)](https://github.com/zombi-dev/super-productivity-custom/releases/download/v20.4.0-custom.2/Super-Productivity-Custom-20.4.0-custom.2-android.apk)           | Install the signed APK alongside the original app. Each has its own storage.         |
-| [**Self-hosted web** (ZIP)](https://github.com/zombi-dev/super-productivity-custom/releases/download/v20.4.0-custom.2/Super-Productivity-Custom-20.4.0-custom.2-web.zip)       | Serve the extracted files over HTTPS or on localhost.                                |
+| [**Linux x64** (TAR.GZ)](https://github.com/zombi-dev/super-productivity-custom/releases/download/v20.4.0-custom.3/Super-Productivity-Custom-20.4.0-custom.3-linux-x64.tar.gz) | Run `superproductivity` from the extracted folder.                                   |
+| [**Windows x64** (ZIP)](https://github.com/zombi-dev/super-productivity-custom/releases/download/v20.4.0-custom.3/Super-Productivity-Custom-20.4.0-custom.3-windows-x64.zip)   | Extract everything and run `Super Productivity.exe`. The portable build is unsigned. |
+| [**Android** (APK)](https://github.com/zombi-dev/super-productivity-custom/releases/download/v20.4.0-custom.3/Super-Productivity-Custom-20.4.0-custom.3-android.apk)           | Upgrade Custom or install alongside the original app. Each has its own storage.      |
+| [**Self-hosted web** (ZIP)](https://github.com/zombi-dev/super-productivity-custom/releases/download/v20.4.0-custom.3/Super-Productivity-Custom-20.4.0-custom.3-web.zip)       | Serve the extracted files over HTTPS or on localhost.                                |
 
 <details>
 <summary><strong>Verify a download with SHA-256</strong></summary>
 
-Save [SHA256SUMS](https://github.com/zombi-dev/super-productivity-custom/releases/download/v20.4.0-custom.2/SHA256SUMS) beside the downloaded file. In that folder, run:
+Save [SHA256SUMS](https://github.com/zombi-dev/super-productivity-custom/releases/download/v20.4.0-custom.3/SHA256SUMS) beside the downloaded file. In that folder, run:
 
 ```bash
 sha256sum --ignore-missing -c SHA256SUMS
@@ -57,7 +57,7 @@ sha256sum --ignore-missing -c SHA256SUMS
 Look for `OK` beside your file. In Windows PowerShell, compare the two hashes below. Letter case can differ.
 
 ```powershell
-Get-FileHash .\Super-Productivity-Custom-20.4.0-custom.2-windows-x64.zip -Algorithm SHA256 | Select-Object -ExpandProperty Hash
+Get-FileHash .\Super-Productivity-Custom-20.4.0-custom.3-windows-x64.zip -Algorithm SHA256 | Select-Object -ExpandProperty Hash
 Select-String 'windows-x64.zip' .\SHA256SUMS
 ```
 
@@ -72,14 +72,15 @@ Select-String 'windows-x64.zip' .\SHA256SUMS
 
 Custom adds [parallel timers](CUSTOM.md#track-several-tasks) and expands the [desktop MCP server](#desktop-mcp) from 9 tools to 52. You can ask an assistant to log time, update a repeat rule or check your habits.
 
-The **20.4.0-custom.2** downloads also include upstream features added after the latest official stable release, [Super Productivity 20.4.0](https://github.com/super-productivity/super-productivity/releases/tag/v20.4.0):
+The **20.4.0-custom.3** downloads also include upstream features added after the latest official stable release, [Super Productivity 20.4.0](https://github.com/super-productivity/super-productivity/releases/tag/v20.4.0):
 
+- **[Count a habit offline](CUSTOM-REFERENCE.md#habit-counts-on-two-devices).** Tap the counter once on your phone and once on your computer. With custom.3 on both, syncing adds two to the total.
 - **[Reuse a checklist](CUSTOM.md#duplicate-a-selection).** Give a subtask its own steps. Select several tasks and press <kbd>Ctrl</kbd>+<kbd>D</kbd> to copy them beside the originals.
 - **[Finish a recurring task early](CUSTOM.md#finish-a-recurring-task-early).** Mark Friday’s backup done on Thursday. Friday won’t bring a second copy.
 - **[Draw a time block](CUSTOM.md#schedule-a-task-without-leaving-the-calendar).** Drag across a free hour in Schedule, then type `#` or `+` to choose a tag or project.
 - **[Log work to Google Calendar](CUSTOM.md#connect-other-apps).** Opt in on desktop to add an event when you stop or switch your primary timer.
 
-[Compare the two releases](CUSTOM-REFERENCE.md#features-since-super-productivity-2040) · [Habit sync fix in source](CUSTOM-REFERENCE.md#after-2040-custom2)
+[Compare the two releases](CUSTOM-REFERENCE.md#features-since-super-productivity-2040) · [Habit sync limits](CUSTOM-REFERENCE.md#habit-counts-on-two-devices)
 
 ## Screenshots
 
