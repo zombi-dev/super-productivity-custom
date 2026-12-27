@@ -10,15 +10,14 @@
 <p align="center">
   <a href="https://github.com/zombi-dev/super-productivity-custom/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/zombi-dev/super-productivity-custom?label=release&amp;labelColor=11274b&amp;color=1966c9"></a>
   <a href="CUSTOM-REFERENCE.md#desktop-assistant-access"><img alt="52 MCP tools" src="https://img.shields.io/badge/MCP-52_tools-08788a?labelColor=11274b"></a>
-  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-256b57?labelColor=11274b"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/MIT-256b57"></a>
 </p>
 
 <p align="center">
-  <a href="#download"><strong>Download</strong></a> &nbsp;·&nbsp;
-  <a href="#screenshots">Screenshots</a> &nbsp;·&nbsp;
-  <a href="#desktop-mcp">Desktop MCP</a> &nbsp;·&nbsp;
-  <a href="CUSTOM.md">User guide</a> &nbsp;·&nbsp;
-  <a href="https://github.com/zombi-dev/super-productivity-custom/releases">Release notes</a>
+  <a href="#download"><strong>Download</strong></a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#desktop-mcp">MCP</a> ·
+  <a href="CUSTOM.md">Guide</a>
 </p>
 
 ## Take the call. Keep the render running.
@@ -37,14 +36,14 @@ Each task gets the full interval. A 10-minute call during a 30-minute render add
 
 ## Download
 
-Choose a package from [**20.4.0-custom.2**](https://github.com/zombi-dev/super-productivity-custom/releases/tag/v20.4.0-custom.2). Desktop updates come from [this repository’s releases](https://github.com/zombi-dev/super-productivity-custom/releases/latest).
+**20.4.0-custom.2** · [Release notes](https://github.com/zombi-dev/super-productivity-custom/releases/tag/v20.4.0-custom.2) · [All versions](https://github.com/zombi-dev/super-productivity-custom/releases)
 
-| Platform            | Download                                                                                                                                                            | First launch                                                                 |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| **Linux x64**       | [TAR.GZ](https://github.com/zombi-dev/super-productivity-custom/releases/download/v20.4.0-custom.2/Super-Productivity-Custom-20.4.0-custom.2-linux-x64.tar.gz)      | Extract the folder and run `./superproductivity`.                            |
-| **Windows x64**     | [Portable ZIP](https://github.com/zombi-dev/super-productivity-custom/releases/download/v20.4.0-custom.2/Super-Productivity-Custom-20.4.0-custom.2-windows-x64.zip) | Extract everything and run `Super Productivity.exe`. This build is unsigned. |
-| **Android**         | [Signed APK](https://github.com/zombi-dev/super-productivity-custom/releases/download/v20.4.0-custom.2/Super-Productivity-Custom-20.4.0-custom.2-android.apk)       | Install alongside the original app. Each has its own storage.                |
-| **Self-hosted web** | [Web ZIP](https://github.com/zombi-dev/super-productivity-custom/releases/download/v20.4.0-custom.2/Super-Productivity-Custom-20.4.0-custom.2-web.zip)              | Serve the extracted files over HTTPS or on localhost.                        |
+| Download                                                                                                                                                                       | First launch                                                                         |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| [**Linux x64** (TAR.GZ)](https://github.com/zombi-dev/super-productivity-custom/releases/download/v20.4.0-custom.2/Super-Productivity-Custom-20.4.0-custom.2-linux-x64.tar.gz) | Run `superproductivity` from the extracted folder.                                   |
+| [**Windows x64** (ZIP)](https://github.com/zombi-dev/super-productivity-custom/releases/download/v20.4.0-custom.2/Super-Productivity-Custom-20.4.0-custom.2-windows-x64.zip)   | Extract everything and run `Super Productivity.exe`. The portable build is unsigned. |
+| [**Android** (APK)](https://github.com/zombi-dev/super-productivity-custom/releases/download/v20.4.0-custom.2/Super-Productivity-Custom-20.4.0-custom.2-android.apk)           | Install the signed APK alongside the original app. Each has its own storage.         |
+| [**Self-hosted web** (ZIP)](https://github.com/zombi-dev/super-productivity-custom/releases/download/v20.4.0-custom.2/Super-Productivity-Custom-20.4.0-custom.2-web.zip)       | Serve the extracted files over HTTPS or on localhost.                                |
 
 <details>
 <summary><strong>Verify a download with SHA-256</strong></summary>
@@ -65,7 +64,7 @@ Select-String 'windows-x64.zip' .\SHA256SUMS
 </details>
 
 > [!IMPORTANT]
-> **Already using Super Productivity?** [Back up your workspace](CUSTOM.md#switch-editions-and-keep-your-data) and quit the desktop app, including its tray icon. Both editions can share a profile. Run one at a time.
+> **Already using Super Productivity?** [Back up your workspace](CUSTOM.md#switch-editions-and-keep-your-data) and quit the desktop app, including its tray icon. Both editions can share a profile. Run one at a time and get desktop updates from [this repository](https://github.com/zombi-dev/super-productivity-custom/releases/latest).
 >
 > **Before Finish Day**, sync every device. Archiving a task can discard time or notes that another device hasn’t synced yet ([upstream #12930](https://github.com/super-productivity/super-productivity/issues/12930)).
 
