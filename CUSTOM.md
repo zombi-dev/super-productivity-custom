@@ -10,11 +10,14 @@ Keep using **Today**, your projects and the usual Play button. When two tasks ov
 
 [Download the custom edition](https://github.com/zombi-dev/super-productivity-custom/releases/latest) for Linux, Windows, Android or the web. If you already use Super Productivity, [back up your data before switching](#switch-editions-and-keep-your-data).
 
+Coming from **Super Productivity 20.4.0**? [See which later upstream features ship in Custom](CUSTOM-REFERENCE.md#features-since-super-productivity-2040). “Not released yet” in the upstream guides refers to the original app.
+
 | I want to…                                                | Start here                                                                |
 | --------------------------------------------------------- | ------------------------------------------------------------------------- |
 | Time a call while a build runs                            | [Track several tasks](#track-several-tasks)                               |
 | Ask an assistant to organize tasks or log time            | [Connect an assistant](#connect-an-assistant)                             |
 | Turn a task into a subtask or clear several tasks at once | [Organize a task list](#organize-a-task-list)                             |
+| Finish Friday’s recurring task on Thursday                | [Finish a recurring task early](#finish-a-recurring-task-early)           |
 | Move a block or edit a deadline                           | [Plan the week](#plan-the-week)                                           |
 | Use the keyboard, focus timer or phone reminders          | [Set shortcuts and reminders](#set-shortcuts-and-reminders)               |
 | See which days I met a goal                               | [Review habits and activity](#review-habits-and-activity)                 |
@@ -23,6 +26,8 @@ Keep using **Today**, your projects and the usual Play button. When two tasks ov
 | Continue on another device                                | [Switch editions and keep your data](#switch-editions-and-keep-your-data) |
 
 If a section is missing, open **Settings → General → App Features**. You can turn on **Time tracking**, **Schedule**, **Focus mode** and **Habits** individually.
+
+You can also search Settings by description. Try `kanban` to find **Views**.
 
 ## Track several tasks
 
@@ -47,6 +52,8 @@ Focus sessions, the desktop tray and the task shown to other devices follow the 
 **What survives a restart?** The time already recorded on each task syncs like ordinary tracked time. The group of running timers belongs to this session on this device. Recreate it after restarting or switching devices.
 
 To correct a time entry, right-click **Play** or **Pause** on the task. If the task has subtasks, edit the time on the individual steps.
+
+On a phone, tap the triangle on a running task to pause it. The task stays open. Tapping the circle on an idle task completes it.
 
 ## Connect an assistant
 
@@ -88,6 +95,7 @@ To disconnect, turn off assistant access. Use **Replace access key** if you lose
 
 ## Organize a task list
 
+- **Choose properties as you type.** In the add bar, type `+` for a project, `#` for a tag or `@` for a date. Use the arrow keys and **Tab** to pick a suggestion. Open **…** for any buttons that don’t fit.
 - **Log something you already finished.** In the add bar, type `Call back 15m/15m ^d` and press **Enter**. The new task starts completed. Leave a space before `^d`.
 - **Finish several matching tasks.** Press **Shift+F**, search for the tasks and use the completion control beside each result. On a touchscreen, hold the result to open its menu.
 - **Keep a checklist in order.** Search Settings for **Keep completed tasks in place**. Turn it on to keep completed rows mixed with open rows in the list.
@@ -108,6 +116,12 @@ If _Verify the charts_ already exists, move it just below _Check the slides_ and
 
 The _Check the slides_ row includes time spent on _Verify the charts_. Open its details to see only the time you tracked on _Check the slides_. On v20.4.0 and earlier, both appear side by side under _Prepare demo_. See [Nest subtasks](docs/public/how-to/nest-subtasks.md) for what happens when you finish, move or delete a group.
 
+### Duplicate a selection
+
+Press **X** on each task you want to copy, then press **Ctrl+D** or choose **Actions → Duplicate**. In a manually ordered list, each copy appears just below its original. The originals stay selected.
+
+If you select a parent and one of its subtasks, the subtask appears once inside the copied parent. Copying the subtask alone leaves its copy under the same parent.
+
 ### Clear work you decided against
 
 Hold **Ctrl** and click the rows you want to select, or focus each one and press **X**. Click the row itself, away from **Play**. Choose **Actions → Won't do** on the selection bar. This marks the open tasks you chose and leaves completed tasks alone. The tasks remain in your history.
@@ -125,18 +139,33 @@ Press **C** to open the filter, group and sort menu.
 
 Open the repeating task’s menu and choose **Move to project** or **Add to a project**. You can also edit the repeat rule and change **Project** directly, even between occurrences when there’s no open task. Check the destination before confirming. The move can include existing and archived occurrences as well as future copies.
 
+### Finish a recurring task early
+
+1. Open the project or tag and expand **Recurring Tasks**. The next dates appear in order. If there’s no open copy, **Search** also finds the series by title or notes.
+2. Open the series. Below the next date, choose **Mark &lt;date&gt; done**. For a task scheduled every Friday, doing this on Thursday creates Friday’s copy already checked off.
+3. To reopen that copy, clear its checkbox. It stays scheduled for Friday.
+
+For a series that repeats **after I complete it**, you can finish early once a day while there’s no open copy. The next interval starts today. Reopening the task won’t restore the old date.
+
+To reuse a checklist, edit the notes on one copy and choose **Use from now on** when prompted. Future copies start with the boxes unchecked. Copies you already completed keep their notes.
+
 ## Plan the week
 
 ### Schedule a task without leaving the calendar
 
-1. Open **Schedule** and pick a time in the week grid. Touch input snaps to the same quarter hours across day columns. With a mouse you can also select the workday boundary rows and the last slot at 23:55.
-2. Start typing a task title. Type **#** followed by part of a tag, or **+** followed by part of a project name. Pick the highlighted suggestion. For example, enter `Check slides #demo +Launch` using your own tag and project.
-3. If the title matches an existing task, choose **Add new Task** below the suggestions to create a separate one. Choosing a suggested task moves it to this slot.
-4. Drag the block from anywhere inside it. The spot you grabbed stays under the pointer. Resize the block to set its length, even if the timer ran over. Holding **Shift** while dropping over a timed block keeps the chosen day.
+1. Open **Schedule → Week**. Select **Calendar week** to start the grid on your configured first day of the week.
+2. Drag up or down across free time to draw a block in 15-minute steps. A click creates a 30-minute block. On a touchscreen, tap a free time instead.
+3. Start typing a task title. Type **#** followed by part of a tag, or **+** followed by part of a project name. Pick the highlighted suggestion. For example, enter `Check slides #demo +Launch` using your own tag and project.
+4. If the title matches an existing task, choose **Add new Task** below the suggestions to create a separate one. Choosing a suggested task moves it to this slot.
+5. Drag the block from anywhere inside it. The spot you grabbed stays under the pointer. Resize the block to set its length, even if the timer ran over. Holding **Shift** while dropping over a timed block keeps the chosen day.
+
+With a mouse you can also select the workday boundary rows and the last slot at 23:55. Touch input snaps to the same quarter hours across day columns.
 
 If suggestions are missing, check **Settings → Tasks → Short Syntax**. Relative dates such as _tomorrow_ use local time across daylight saving changes.
 
 ### Move a task to another day
+
+To record a missed date, pick a past day in the task’s schedule or deadline dialog. The task appears overdue. A time that has already passed won’t trigger a reminder.
 
 With a mouse, open **Schedule → Month** and drag an open task onto another day. A task set for Tuesday at 14:00 with a 15-minute reminder moves to Thursday at 14:00 with a 13:45 reminder.
 
@@ -180,7 +209,9 @@ Expand the notification. Choose **Snooze 10m** for a short delay, or **Snooze…
 
 Open **Habits** and select the **History** clock beside **Today**. Hover over a square or tap it to see what you recorded that day. Select **Weekly** to return to the week you were viewing. The [habit history guide](docs/public/how-to/review-your-habit-history.md) explains the colors, outlines and missed-goal dots.
 
-For a timed habit, choose a **Task completed sound** under **Settings → Tasks → Sound**. The countdown uses it when it finishes. On desktop and web, allow notifications if you want an alert while another window has focus.
+For a timed habit, choose a **Habit goal reached sound** under **Settings → Tasks → Sound**. It plays when you reach the goal or the countdown ends. On desktop and web, allow notifications if you want an alert while another window has focus.
+
+If you count the same habit on several devices, sync before switching devices. In **20.4.0-custom.2**, two offline counts can overwrite each other. [Check which builds add the counts together](CUSTOM-REFERENCE.md#after-2040-custom2).
 
 To review work across projects, check the **Activity Heatmap**. A task counts when it is complete or has time recorded for that day. An untouched open task with zero time no longer makes a day look active.
 
@@ -199,7 +230,8 @@ Go to **Settings → Plugins** and use **Search plugins...** to narrow the list 
 | Brain Dump                              | Enter one task per line. Create them together to keep the order you wrote.                                                                                                                                                                  |
 | GitHub                                  | Use the issue import feature for large lists. It can fetch up to 1,000 matches. The interactive search shows only the first page. Narrow the filter if you need older issues.                                                               |
 | GitLab                                  | Import an issue with an estimate. To keep later edits in sync, select a direction for the estimate field in the connection settings. The default is **Off**.                                                                                |
-| Microsoft To Do                         | Use **Settings → Sync & Backup → Import/Export → Import from Microsoft To Do**. Review the list selection, including lists that older imports missed. This copies tasks once.                                                               |
+| Microsoft To Do                         | Open **Settings → Sync & Backup → Import/Export → Import from Microsoft To Do**. Choose whether to copy completed tasks and their dates. If you self-host, run this one-time import on desktop.                                             |
+| Linear                                  | Choose a team and project from the lists. Enable **Skip issues in Linear’s Backlog status** to limit automatic imports. You can still find backlog issues manually.                                                                         |
 | CalDAV and iCal                         | Paste a CalDAV server URL with or without the final slash. When you edit one date in a recurring iCal event, check that occurrence in the app. It should stay a single task.                                                                |
 | A calendar with automatic time blocking | With the option enabled, give a new task or subtask a start time as you create it. Check the connected calendar for the block. A task imported from a calendar event already has a place on the calendar, so the app skips the extra block. |
 
@@ -207,6 +239,8 @@ In the issue provider settings, choose a default priority and whether undated is
 
 - **GitHub:** To bring in a parent issue and its direct children, enable **Import direct sub-issues from this repository as subtasks** before importing the parent. Children already imported stay where they are.
 - **GitLab:** To copy labels into task tags, set **Tags** to **Pull**. A later label update can replace tags you added locally. Leave the setting off if you manage tags in the app.
+- **CalDAV:** To send your date edits back to the server, choose **Push only** or **Both** for the schedule or deadline. Both fields default to **Pull only**.
+- **Google Calendar:** On desktop, enable **Add tracked time to calendar**, then select a **Tracked time calendar**. When you stop or switch the primary timer, the app sends the task title, ID and session times to Google. It skips sessions under a minute and extra parallel timers.
 
 In the issue panel and notes, icon buttons have descriptive labels for screen readers. Plugins can also read the sidebar structure and tell when a task was marked **Won't do**.
 

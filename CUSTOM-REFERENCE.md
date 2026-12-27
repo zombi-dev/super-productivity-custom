@@ -11,6 +11,31 @@ Version `20.4.0-custom.2` includes [upstream through 6104ba7bb7](https://github.
 The [upstream review](https://github.com/zombi-dev/super-productivity-custom/pull/27) brings in [169 commits since the previous update](https://github.com/super-productivity/super-productivity/compare/b65ec7095400e783ccdf608ae49dac544250d20c...6104ba7bb7abc7e4e5a256ad0e139d5fed6ef0f8).
 The fork also includes [glob 15.0.9](https://github.com/zombi-dev/super-productivity-custom/pull/28) and [postcss-selector-parser 7.2.1](https://github.com/zombi-dev/super-productivity-custom/pull/29).
 
+## Features since Super Productivity 20.4.0
+
+The baseline is [Super Productivity 20.4.0](https://github.com/super-productivity/super-productivity/releases/tag/v20.4.0), the latest official release as of December 27, 2026. The features below ship in the [20.4.0-custom.2 downloads](https://github.com/zombi-dev/super-productivity-custom/releases/tag/v20.4.0-custom.2).
+
+**Custom extensions.** [Parallel timers](CUSTOM.md#track-several-tasks) record overlapping intervals on separate tasks. The official desktop app offers [nine MCP tools](https://github.com/super-productivity/super-productivity/blob/v20.4.0/electron/mcp/mcp-tools.ts#L639-L649). Custom offers [52 with all permissions enabled](#desktop-assistant-access), including controls for individual timers, worklogs, projects, tags, notes, repeat rules and habits.
+
+**Upstream features in the downloads.** These highlights come from [changes merged upstream after 20.4.0](https://github.com/super-productivity/super-productivity/compare/v20.4.0...6104ba7bb7abc7e4e5a256ad0e139d5fed6ef0f8). Some also appear in the [individual contribution credits](#included-upstream-contributions) because Custom picked them up before upstream merged them.
+
+- **Task lists:** [Three levels of tasks](https://github.com/super-productivity/super-productivity/pull/12576), [bulk duplication beside the originals](https://github.com/super-productivity/super-productivity/pull/11779) and [property choices inside the add bar](https://github.com/super-productivity/super-productivity/pull/12716).
+- **Recurring tasks:** [Next dates in project and tag lists](https://github.com/super-productivity/super-productivity/pull/12883), [search between copies](https://github.com/super-productivity/super-productivity/pull/12885), [early completion](https://github.com/super-productivity/super-productivity/pull/12913) and [reusable notes that preserve edited copies](https://github.com/super-productivity/super-productivity/pull/12917).
+- **Planning:** [Calendar weeks](https://github.com/super-productivity/super-productivity/pull/12501), [drag to set a new block’s length](https://github.com/super-productivity/super-productivity/pull/12427), [tag and project suggestions](https://github.com/super-productivity/super-productivity/pull/12425) and [past dates for plans and deadlines](https://github.com/super-productivity/super-productivity/pull/12799).
+- **Timers and reminders:** [Tap the running task to pause on touchscreens](https://github.com/super-productivity/super-productivity/pull/12859), [Android repeat reminders without sync](https://github.com/super-productivity/super-productivity/commit/0abec0f3ca7ec8d1bf7d85c5e75c324e7cec5334), [desktop focus timers in the tray and widget](https://github.com/super-productivity/super-productivity/pull/12395) and [optional sounds for timed habits](https://github.com/super-productivity/super-productivity/pull/12507).
+- **Calendars:** [Log work sessions to Google Calendar](https://github.com/super-productivity/super-productivity/pull/12781), [import nested CalDAV tasks together](https://github.com/super-productivity/super-productivity/pull/12797) and [send schedule and deadline edits back to CalDAV](https://github.com/super-productivity/super-productivity/pull/12721). Calendar writes require opt-in.
+- **Imports and settings:** [Linear team, project and backlog filters](https://github.com/super-productivity/super-productivity/pull/11276), [completed Microsoft To Do tasks and dates](https://github.com/super-productivity/super-productivity/pull/12719) and [searchable setting descriptions](https://github.com/super-productivity/super-productivity/pull/12757).
+- **Saved time:** [Keep tracked time alongside reminder and deadline edits](https://github.com/super-productivity/super-productivity/pull/12921) and [preserve subtask time during archive compression](https://github.com/super-productivity/super-productivity/pull/12841). [Sync every device before archiving](CUSTOM.md#continue-on-another-device).
+
+### After 20.4.0-custom.2
+
+> [!NOTE]
+> **Source only:** [#31](https://github.com/zombi-dev/super-productivity-custom/pull/31) brings in [upstream’s habit count fix](https://github.com/super-productivity/super-productivity/pull/12927). In **20.4.0-custom.2**, two devices counting the same habit before syncing can still overwrite each other’s counts.
+
+When two devices **both run the fix**, one tap on each device’s header counter adds two to the total after sync. This applies to click counters and repeated countdowns. A simple checkmark in the habit grid still toggles between zero and one. Older clients can display the merged total. If an older client also counts, the later value wins, as it does for stopwatches and manually entered totals.
+
+Sync all devices before renaming a habit or changing its settings. With three devices, simultaneous counts and settings edits can leave different names or icons, and file-based sync can also leave different totals. A third count can still get lost if it arrives before a device uploads a merged total. See the [upstream issue](https://github.com/super-productivity/super-productivity/issues/12925) and [conflict resolution notes](docs/sync-and-op-log/protocol-change-options.md#decisions).
+
 ## Upstream commit reviews
 
 The maintainer’s [Linux timer](tools/upstream-sync/super-productivity-upstream.timer) checks the original project’s `master` branch once a minute while the computer is awake and online. Installing Super Productivity Custom does not install this watcher.
@@ -87,6 +112,8 @@ For paginated responses, follow `nextOffset` until it is null. Each edit in `bul
 ### Habits
 
 `list_habits`, `get_habit`, `create_habit`, `update_habit`, `delete_habit`, `set_habit_value`, `increment_habit`
+
+Use `increment_habit` to add to today’s count. Use `set_habit_value` to replace a day’s total, in milliseconds for a stopwatch. The [habit sync fix in source](#after-2040-custom2) applies to `increment_habit` only.
 
 ## Release packages
 

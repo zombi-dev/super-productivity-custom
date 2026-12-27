@@ -9,14 +9,14 @@
 
 <p align="center">
   <a href="https://github.com/zombi-dev/super-productivity-custom/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/zombi-dev/super-productivity-custom?label=release&amp;labelColor=11274b&amp;color=1966c9"></a>
-  <a href="CUSTOM-REFERENCE.md#desktop-assistant-access"><img alt="52 MCP tools" src="https://img.shields.io/badge/MCP-52_tools-08788a?labelColor=11274b"></a>
+  <a href="#desktop-mcp"><img alt="52 MCP tools" src="https://img.shields.io/badge/MCP-52_tools-08788a?labelColor=11274b"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/MIT-256b57"></a>
 </p>
 
 <p align="center">
   <a href="#download"><strong>Download</strong></a> ·
+  <a href="#custom-features">Features</a> ·
   <a href="#screenshots">Screenshots</a> ·
-  <a href="#desktop-mcp">MCP</a> ·
   <a href="CUSTOM.md">Guide</a>
 </p>
 
@@ -67,6 +67,19 @@ Select-String 'windows-x64.zip' .\SHA256SUMS
 > **Already using Super Productivity?** [Back up your workspace](CUSTOM.md#switch-editions-and-keep-your-data) and quit the desktop app, including its tray icon. Both editions can share a profile. Run one at a time and get desktop updates from [this repository](https://github.com/zombi-dev/super-productivity-custom/releases/latest).
 >
 > **Before Finish Day**, sync every device. Archiving a task can discard time or notes that another device hasn’t synced yet ([upstream #12930](https://github.com/super-productivity/super-productivity/issues/12930)).
+
+## Custom features
+
+Custom adds [parallel timers](CUSTOM.md#track-several-tasks) and expands the [desktop MCP server](#desktop-mcp) from 9 tools to 52. You can ask an assistant to log time, update a repeat rule or check your habits.
+
+The **20.4.0-custom.2** downloads also include upstream features added after the latest official stable release, [Super Productivity 20.4.0](https://github.com/super-productivity/super-productivity/releases/tag/v20.4.0):
+
+- **[Reuse a checklist](CUSTOM.md#duplicate-a-selection).** Give a subtask its own steps. Select several tasks and press <kbd>Ctrl</kbd>+<kbd>D</kbd> to copy them beside the originals.
+- **[Finish a recurring task early](CUSTOM.md#finish-a-recurring-task-early).** Mark Friday’s backup done on Thursday. Friday won’t bring a second copy.
+- **[Draw a time block](CUSTOM.md#schedule-a-task-without-leaving-the-calendar).** Drag across a free hour in Schedule, then type `#` or `+` to choose a tag or project.
+- **[Log work to Google Calendar](CUSTOM.md#connect-other-apps).** Opt in on desktop to add an event when you stop or switch your primary timer.
+
+[Compare the two releases](CUSTOM-REFERENCE.md#features-since-super-productivity-2040) · [Habit sync fix in source](CUSTOM-REFERENCE.md#after-2040-custom2)
 
 ## Screenshots
 
