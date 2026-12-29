@@ -1834,11 +1834,9 @@ export class PluginService implements OnDestroy {
     this._pluginIcons.clear();
     this._loadedPlugins = [];
 
-    // Clean up any remaining resources
+    // Only release runtime resources. IndexedDB holds the installed ZIPs
+    // needed on next startup, even after a full app teardown (#13005).
     this._cleanupService.cleanupAll();
-
-    // Clear loader caches
-    this._pluginLoader.clearAllCaches();
 
     PluginLog.log('PluginService: Cleanup complete');
   }

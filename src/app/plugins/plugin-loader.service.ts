@@ -179,13 +179,6 @@ export class PluginLoaderService {
     };
   }
 
-  /**
-   * Clear all caches - KISS: just delegate to cache service
-   */
-  async clearAllCaches(): Promise<void> {
-    await this._cacheService.clearCache();
-  }
-
   private _isOptionalAssetNotFound(error: unknown): boolean {
     return (
       error instanceof HttpErrorResponse && (error.status === 0 || error.status === 404)

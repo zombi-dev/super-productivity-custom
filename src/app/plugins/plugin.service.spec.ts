@@ -68,7 +68,6 @@ describe('PluginService', () => {
     pluginLoader = jasmine.createSpyObj<PluginLoaderService>('PluginLoaderService', [
       'loadPluginAssets',
       'loadUploadedPluginAssets',
-      'clearAllCaches',
     ]);
     pluginBridge = jasmine.createSpyObj<PluginBridgeService>('PluginBridgeService', [
       'hasNodeExecutionGrantToken',
