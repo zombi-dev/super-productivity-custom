@@ -100,8 +100,7 @@ export class FileImexComponent implements OnInit {
         let parsedUrl: URL;
         try {
           parsedUrl = new URL(decodedUrl);
-        } catch (e) {
-          Log.err('Invalid importFromUrl parameter:', e);
+        } catch {
           this._snackService.open({
             type: 'ERROR',
             msg: T.FILE_IMEX.S_ERR_INVALID_URL,

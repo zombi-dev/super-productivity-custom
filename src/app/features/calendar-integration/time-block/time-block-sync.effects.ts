@@ -639,13 +639,15 @@ export class TimeBlockSyncEffects {
     tasks: Task[],
     isAllDayHandled: boolean,
   ): Observable<unknown> {
+    const seq = ++this._actionSeq;
     return this._withTimeBlockContext$((ctx) => {
       if (isAllDayHandled && this._isAllDayEnabled(ctx)) return EMPTY;
       tasks
         // A task imported from this calendar has no block of its own.
         .filter((task) => !(task.issueId && task.issueProviderId === ctx.providerId))
         .forEach(
-          (task) => void this._queueTimeBlockOperation(task.id, { type: 'delete', ctx }),
+          (task) =>
+            void this._queueTimeBlockOperation(task.id, { type: 'delete', seq, ctx }),
         );
       return EMPTY;
     });
