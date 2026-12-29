@@ -753,13 +753,10 @@ export class TaskContextMenuInnerComponent implements OnInit, AfterViewInit, OnD
     this._taskDuplicateService.duplicate(taskWithSubtasks);
   }
 
-  /**
-   * Copies a `superproductivity://open-task?id=` link (wiki 3.01 §4) so the
-   * task can be referenced from notes or other tools.
-   */
-  async copyTaskLink(): Promise<void> {
+  async copyTaskReference(format: 'link' | 'id'): Promise<void> {
     try {
-      await navigator.clipboard.writeText(buildOpenTaskUrl(this.task.id));
+      const id = this.task.id;
+      await navigator.clipboard.writeText(format === 'link' ? buildOpenTaskUrl(id) : id);
       this._snackService.open(T.GLOBAL_SNACK.COPY_TO_CLIPPBOARD);
     } catch {
       this._snackService.open({ type: 'ERROR', msg: T.PS.FAILED_TO_COPY_TO_CLIPBOARD });

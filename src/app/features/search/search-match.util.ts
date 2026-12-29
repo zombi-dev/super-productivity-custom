@@ -43,6 +43,8 @@ export const normalizeSearchText = (text: string): string => {
 };
 
 export interface SearchQuery {
+  /** Preserve case and punctuation for exact task IDs. */
+  readonly raw: string;
   /** The normalized query, whitespace collapsed: what a title may start with. */
   readonly text: string;
   /** Its words; every one must match. */
@@ -51,7 +53,7 @@ export interface SearchQuery {
 
 export const parseSearchQuery = (raw: string): SearchQuery => {
   const terms = normalizeSearchText(raw).split(/\s+/).filter(Boolean);
-  return { text: terms.join(' '), terms };
+  return { raw: raw.trim(), text: terms.join(' '), terms };
 };
 
 /**
