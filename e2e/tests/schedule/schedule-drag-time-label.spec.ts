@@ -23,8 +23,10 @@ test('keeps the drag time visible on the first day of a narrow week (#12965)', a
     .filter({ hasText: 'Read chapters' });
   await block.evaluate((el) => el.scrollIntoView({ block: 'center' }));
   const box = (await block.boundingBox())!;
-  const x = box.x + box.width / 2;
-  const y = box.y + box.height / 2;
+  const halfWidth = box.width / 2;
+  const halfHeight = box.height / 2;
+  const x = box.x + halfWidth;
+  const y = box.y + halfHeight;
   await page.mouse.move(x, y);
   await page.mouse.down();
   await page.mouse.move(x, y + 70, { steps: 12 });
