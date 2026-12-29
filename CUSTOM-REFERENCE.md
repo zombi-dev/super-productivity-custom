@@ -7,17 +7,22 @@ domain: super-productivity
 # Super Productivity Custom technical reference
 
 For everyday use, start with the [custom user guide](CUSTOM.md).
-Version `20.4.0-custom.3` includes [upstream through d45542b09c](https://github.com/super-productivity/super-productivity/commit/d45542b09c3627ba492a766785c5f504270e0d14), [selected contributions](#included-upstream-contributions), parallel timing and the desktop MCP server.
+Version `20.4.0-custom.4` includes [upstream through 73dcde78bb](https://github.com/super-productivity/super-productivity/commit/73dcde78bb0f13d40da97f98ea905deaeb4e26a1), [selected contributions](#included-upstream-contributions), parallel timing and the desktop MCP server.
+[PR #32](https://github.com/zombi-dev/super-productivity-custom/pull/32) brings in 44 upstream commits since custom.3, nine more [individual PRs](#added-in-2040-custom4) and two changes based on upstream issue reports: [task ID lookup](https://github.com/super-productivity/super-productivity/issues/13010) and [readable drag times on small screens](https://github.com/super-productivity/super-productivity/issues/12965).
 [PR #31](https://github.com/zombi-dev/super-productivity-custom/pull/31) adds [two-device habit counting](#habit-counts-on-two-devices) to the [169 upstream commits included in custom.2](https://github.com/zombi-dev/super-productivity-custom/pull/27).
 The fork also includes [glob 15.0.9](https://github.com/zombi-dev/super-productivity-custom/pull/28) and [postcss-selector-parser 7.2.1](https://github.com/zombi-dev/super-productivity-custom/pull/29).
 
 ## Features since Super Productivity 20.4.0
 
-The baseline is [Super Productivity 20.4.0](https://github.com/super-productivity/super-productivity/releases/tag/v20.4.0), the latest official release as of December 27, 2026. The features below ship in the [20.4.0-custom.3 downloads](https://github.com/zombi-dev/super-productivity-custom/releases/tag/v20.4.0-custom.3).
+The baseline is [Super Productivity 20.4.0](https://github.com/super-productivity/super-productivity/releases/tag/v20.4.0), the latest official release as of December 29, 2026. The features below ship in the [20.4.0-custom.4 downloads](https://github.com/zombi-dev/super-productivity-custom/releases/tag/v20.4.0-custom.4).
 
 **Custom extensions.** [Parallel timers](CUSTOM.md#track-several-tasks) record overlapping intervals on separate tasks. The official desktop app offers [nine MCP tools](https://github.com/super-productivity/super-productivity/blob/v20.4.0/electron/mcp/mcp-tools.ts#L639-L649). Custom offers [52 with all permissions enabled](#desktop-assistant-access), including controls for individual timers, worklogs, projects, tags, notes, repeat rules and habits.
 
-**Upstream features in the downloads.** These highlights come from [changes merged upstream after 20.4.0](https://github.com/super-productivity/super-productivity/compare/v20.4.0...d45542b09c3627ba492a766785c5f504270e0d14). Some also appear in the [individual contribution credits](#included-upstream-contributions) because Custom picked them up before upstream merged them.
+**Upstream features in the downloads.** These highlights come from [279 commits merged upstream after 20.4.0](https://github.com/super-productivity/super-productivity/compare/v20.4.0...73dcde78bb0f13d40da97f98ea905deaeb4e26a1). Some also appear in the [individual contribution credits](#included-upstream-contributions) because Custom picked them up before upstream merged them.
+
+- **Dates and boards:** [Due dates show the year when it differs from today’s](https://github.com/super-productivity/super-productivity/pull/11242). The [Planned Date filter](https://github.com/super-productivity/super-productivity/pull/12617) can show today’s, overdue and unscheduled tasks together.
+- **Integrations:** The [local REST API](https://github.com/super-productivity/super-productivity/pull/12785) can manage Today and project sections. [Plugins can read the project tree and move projects into folders](https://github.com/super-productivity/super-productivity/pull/10490).
+- **Sync:** [A retried upload applies once](https://github.com/super-productivity/super-productivity/pull/12952). [Completing a task on one device survives planning it for a time on another](https://github.com/super-productivity/super-productivity/pull/13002). [Switching providers restores saved settings](https://github.com/super-productivity/super-productivity/pull/12832), and [background sync waits for the choice of data to keep](https://github.com/super-productivity/super-productivity/pull/12980).
 
 - **Task lists:** [Three levels of tasks](https://github.com/super-productivity/super-productivity/pull/12576), [bulk duplication beside the originals](https://github.com/super-productivity/super-productivity/pull/11779) and [property choices inside the add bar](https://github.com/super-productivity/super-productivity/pull/12716).
 - **Recurring tasks:** [Next dates in project and tag lists](https://github.com/super-productivity/super-productivity/pull/12883), [search between copies](https://github.com/super-productivity/super-productivity/pull/12885), [early completion](https://github.com/super-productivity/super-productivity/pull/12913) and [reusable notes that preserve edited copies](https://github.com/super-productivity/super-productivity/pull/12917).
@@ -135,7 +140,19 @@ Use Node.js 22 and npm. Install dependencies with `npm ci`. A Linux desktop buil
 
 ## Included upstream contributions
 
-These 123 entries record the source of changes selected separately from the upstream merges. Where a change later landed upstream, the fork uses the current implementation. The linked PRs retain the original discussions, commits and authorship.
+These 132 entries record the source of changes selected separately from the upstream merges. Where a change later landed upstream, the fork uses the current implementation. The linked PRs retain the original discussions, commits and authorship.
+
+### Added in 20.4.0-custom.4
+
+- [#12956](https://github.com/super-productivity/super-productivity/pull/12956) Open a day from Month view. @GabeSilvaDev · [#12951](https://github.com/super-productivity/super-productivity/issues/12951)
+- [#12958](https://github.com/super-productivity/super-productivity/pull/12958) Reject unsupported multi-letter duration units. @jashkarangiya · [#12957](https://github.com/super-productivity/super-productivity/issues/12957)
+- [#12960](https://github.com/super-productivity/super-productivity/pull/12960) Preserve special characters in the AI Productivity Prompts plugin’s ChatGPT links. @pcbeingused33
+- [#12963](https://github.com/super-productivity/super-productivity/pull/12963) Report malformed backup URLs before opening the import prompt. @pcbeingused33
+- [#12964](https://github.com/super-productivity/super-productivity/pull/12964) Recover from invalid local settings in quick add and native capture. @pcbeingused33
+- [#12968](https://github.com/super-productivity/super-productivity/pull/12968) Keep pasted image links intact when a path contains parentheses, `#` or `?`. @pcbeingused33
+- [#13004](https://github.com/super-productivity/super-productivity/pull/13004) Keep tasks removed from Markdown recoverable and protect projects when a file has no task rows. @johannesjo
+- [#13017](https://github.com/super-productivity/super-productivity/pull/13017) Import the last day of a recurring all-day calendar event. @ajay1297
+- [#13020](https://github.com/super-productivity/super-productivity/pull/13020) Preserve headings and text between Markdown tasks. @johannesjo
 
 ### Added in 20.4.0-custom.2
 
