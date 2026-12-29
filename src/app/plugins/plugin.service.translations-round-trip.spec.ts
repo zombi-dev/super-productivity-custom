@@ -190,13 +190,8 @@ describe('PluginService uploaded translations round-trip', () => {
     configure();
   });
 
-  // A restart is a page reload: ngOnDestroy never runs, and it would clear the
-  // plugin cache this restart has to read back. Call before the first inject().
-  const keepStoredDataOnRestart = (): void => {
-    TestBed.configureTestingModule({ teardown: { destroyAfterEach: false } });
-  };
-
   const restart = (): void => {
+    // Run ngOnDestroy too: uploaded ZIPs must survive app teardown (#13005).
     TestBed.resetTestingModule();
     configure();
   };
@@ -226,7 +221,6 @@ describe('PluginService uploaded translations round-trip', () => {
   // and registration — so removing the cache-to-i18n handoff anywhere along it fails
   // here, not just a broken write.
   it('still translates after a restart, via the real startup path', async () => {
-    keepStoredDataOnRestart();
     await TestBed.inject(PluginService).loadPluginFromZip(pluginZip({ en: EN, de: DE }));
 
     // "Restart": drop every service instance, keep the stored data.
@@ -248,7 +242,6 @@ describe('PluginService uploaded translations round-trip', () => {
   // run re-discovered the plugin, reset it to "not loaded" and ran its code again;
   // an open iframe view's API calls were silently dropped during that window.
   it('loads an uploaded plugin once when startup and a plugin view initialize concurrently', async () => {
-    keepStoredDataOnRestart();
     await TestBed.inject(PluginService).loadPluginFromZip(pluginZip({ en: EN }));
     restart();
     const service = TestBed.inject(PluginService);

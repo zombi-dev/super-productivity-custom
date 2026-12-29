@@ -59,6 +59,7 @@ describe('search-match.util', () => {
   describe('parseSearchQuery', () => {
     it('splits words and collapses whitespace', () => {
       expect(parseSearchQuery('  Q3   Réport ')).toEqual({
+        raw: 'Q3   Réport',
         text: 'q3 report',
         terms: ['q3', 'report'],
       });

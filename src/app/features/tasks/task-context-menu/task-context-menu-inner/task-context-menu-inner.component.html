@@ -535,12 +535,7 @@
     isAdvancedControls() && !task.isDone && (!task.parentId || isInSubTaskList);
   <!-- Only duplicate a parent unfinished task -->
   @let isShowDuplicate = isAdvancedControls() && !task.parentId && !task.isDone;
-  @if (
-    isShowReorder ||
-    isShowDuplicate ||
-    isElectron ||
-    pluginTaskContextMenuEntries().length
-  ) {
+  @if (isAdvancedControls() || isElectron || pluginTaskContextMenuEntries().length) {
     <button
       #moreMenuTrigger="matMenuTrigger"
       [matMenuTriggerFor]="moreMenu"
@@ -674,7 +669,7 @@
     }
     @if (isElectron) {
       <button
-        (click)="copyTaskLink()"
+        (click)="copyTaskReference('link')"
         mat-menu-item
         menuTouchFix
       >
@@ -684,10 +679,18 @@
         </span>
       </button>
     }
+    <button
+      (click)="copyTaskReference('id')"
+      mat-menu-item
+      menuTouchFix
+    >
+      <span class="menuItemLeft">
+        <mat-icon>content_copy</mat-icon>
+        {{ T.F.TASK.CMP.COPY_TASK_ID | translate }}
+      </span>
+    </button>
     @if (pluginTaskContextMenuEntries().length) {
-      @if (isShowReorder || isShowDuplicate || isElectron) {
-        <mat-divider></mat-divider>
-      }
+      <mat-divider></mat-divider>
       @for (
         entry of pluginTaskContextMenuEntries();
         track entry.pluginId + ':' + entry.entryId

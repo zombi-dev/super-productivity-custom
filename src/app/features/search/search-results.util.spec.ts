@@ -52,6 +52,23 @@ const search = (
 const ids = (hits: { item: SearchItem }[]): string[] => hits.map((h) => h.item.id);
 
 describe('buildSearchResults', () => {
+  it('matches a pasted task ID exactly and respects the project scope', () => {
+    const task = item('Ab_Y-9', 'Plan trip', { projectId: 'p' });
+    const note = item('Ab_Y-9', 'Flights', { isNote: true });
+    expect(search([task, note], '  Ab_Y-9 ').open.map((hit) => hit.item)).toEqual([task]);
+    expect(search([task], 'ab_y-9').open).toEqual([]);
+    expect(search([task], 'Ab_Y').open).toEqual([]);
+    const scope: SearchScope = { type: 'PROJECT', id: 'other', title: 'Work', color: '' };
+    expect(search([task], task.id, scope).open).toEqual([]);
+  });
+
+  it('keeps tasks found by ID in the done and archived results', () => {
+    for (const status of [{ isDone: true }, { isArchiveTask: true }]) {
+      const task = item('Ab_Y-9', 'Plan trip', status);
+      expect(ids(search([task], task.id).done)).toEqual([task.id]);
+    }
+  });
+
   it('finds nothing for a blank query', () => {
     const results = search([item('a', 'Report')], '  ');
     expect(results.open).toEqual([]);

@@ -59,7 +59,15 @@ export const buildSearchResults = (
       if (scope && !isInScope(item, scope)) {
         continue;
       }
-      const tier = getSearchTier(query, item.normTitle, item.normBody);
+      const matchesTaskId =
+        item.id === query.raw &&
+        !item.isNote &&
+        !item.isProject &&
+        !item.isTag &&
+        !item.repeatCfg;
+      const tier = matchesTaskId
+        ? 1
+        : getSearchTier(query, item.normTitle, item.normBody);
       if (!tier) {
         continue;
       }

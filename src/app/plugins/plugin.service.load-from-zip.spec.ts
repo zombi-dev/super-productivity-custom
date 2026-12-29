@@ -135,15 +135,12 @@ describe('PluginService loadPluginFromZip iframe-only plugins', () => {
         { provide: PluginUserPersistenceService, useValue: {} },
         { provide: PluginCacheService, useValue: pluginCache },
         { provide: MatDialog, useValue: {} },
-        // ngOnDestroy runs on TestBed teardown and calls these
+        // ngOnDestroy runs on TestBed teardown and calls cleanupAll().
         {
           provide: PluginCleanupService,
           useValue: jasmine.createSpyObj('PluginCleanupService', ['cleanupAll']),
         },
-        {
-          provide: PluginLoaderService,
-          useValue: jasmine.createSpyObj('PluginLoaderService', ['clearAllCaches']),
-        },
+        { provide: PluginLoaderService, useValue: {} },
         {
           provide: PluginBridgeService,
           useValue: jasmine.createSpyObj<PluginBridgeService>('PluginBridgeService', [

@@ -15,7 +15,6 @@ describe('PluginLoaderService', () => {
   beforeEach(() => {
     cacheService = jasmine.createSpyObj<PluginCacheService>('PluginCacheService', [
       'getPlugin',
-      'clearCache',
     ]);
 
     TestBed.configureTestingModule({
@@ -143,13 +142,5 @@ describe('PluginLoaderService', () => {
     await expectAsync(
       service.loadPluginAssets('uploaded://missing-plugin'),
     ).toBeRejectedWithError('Plugin missing-plugin not found in cache');
-  });
-
-  it('clears all plugin caches through the cache service', async () => {
-    cacheService.clearCache.and.resolveTo();
-
-    await service.clearAllCaches();
-
-    expect(cacheService.clearCache).toHaveBeenCalledTimes(1);
   });
 });

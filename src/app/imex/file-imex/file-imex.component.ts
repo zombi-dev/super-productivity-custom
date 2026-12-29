@@ -97,11 +97,22 @@ export class FileImexComponent implements OnInit {
           return;
         }
 
+        let parsedUrl: URL;
+        try {
+          parsedUrl = new URL(decodedUrl);
+        } catch {
+          this._snackService.open({
+            type: 'ERROR',
+            msg: T.FILE_IMEX.S_ERR_INVALID_URL,
+          });
+          return;
+        }
+
         this._matDialog
           .open<ConfirmUrlImportDialogComponent, DialogConfirmUrlImportData, boolean>(
             ConfirmUrlImportDialogComponent,
             {
-              data: { domain: new URL(decodedUrl).hostname },
+              data: { domain: parsedUrl.hostname },
             },
           )
           .afterClosed()

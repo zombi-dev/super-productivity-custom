@@ -2,6 +2,32 @@ import { expect, test } from '../../fixtures/test.fixture';
 import { openSearch, SEARCH, searchFor, searchResult } from '../../utils/search-helpers';
 
 test.describe('Global Search', () => {
+  test('finds a task using the ID copied from More', async ({
+    page,
+    workViewPage,
+    taskPage,
+    testPrefix,
+  }) => {
+    await workViewPage.waitForTaskList();
+    const title = `${testPrefix}-FindById`;
+    await workViewPage.addTask(title);
+    const task = taskPage.getTaskByText(title);
+    const id = await task.getAttribute('data-task-id');
+    expect(id).toBeTruthy();
+    // Keep the test off the system clipboard.
+    await page.evaluate(() => {
+      navigator.clipboard.writeText = async (text: string) => {
+        window.__copiedText = text;
+      };
+    });
+    await task.click({ button: 'right' });
+    await page.getByRole('menuitem', { name: 'More' }).click();
+    await page.getByRole('menuitem', { name: 'Copy task ID' }).click();
+    await expect.poll(() => page.evaluate(() => window.__copiedText)).toBe(id);
+    await searchFor(page, id!);
+    await expect(searchResult(page, title)).toHaveCount(1);
+  });
+
   test('opens over the current view from the shortcut and focuses the field', async ({
     page,
     workViewPage,

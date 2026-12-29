@@ -95,6 +95,8 @@ To disconnect, turn off assistant access. Use **Replace access key** if you lose
 
 ## Organize a task list
 
+- **Find a task by ID.** Right-click a task in the list and choose **More → Copy task ID**. Press **Shift+F** and paste the full ID, including its original capitalization. You can also paste an ID from MCP or the local REST API. Clear the project or tag filter if the task belongs elsewhere.
+- **Move a task to the backlog.** On a wide screen, use the six dots beside the task to drag it into the backlog. If the dots are hidden, drag from an empty part of the row.
 - **Choose properties as you type.** In the add bar, type `+` for a project, `#` for a tag or `@` for a date. Use the arrow keys and **Tab** to pick a suggestion. Open **…** for any buttons that don’t fit.
 - **Log something you already finished.** In the add bar, type `Call back 15m/15m ^d` and press **Enter**. The new task starts completed. Leave a space before `^d`.
 - **Finish several matching tasks.** Press **Shift+F**, search for the tasks and use the completion control beside each result. On a touchscreen, hold the result to open its menu.
@@ -150,6 +152,8 @@ For a series that repeats **after I complete it**, you can finish early once a d
 To reuse a checklist, edit the notes on one copy and choose **Use from now on** when prompted. Future copies start with the boxes unchecked. Copies you already completed keep their notes.
 
 ## Plan the week
+
+In **Schedule → Month**, select today’s date or a future date to open its full schedule. On a phone, you can also tap the **+** count below the first task. To move a block in **Week**, press and hold it, then drag. The time range wraps in narrow columns so you can read the start time.
 
 ### Schedule a task without leaving the calendar
 
@@ -211,7 +215,7 @@ Open **Habits** and select the **History** clock beside **Today**. Hover over a 
 
 For a timed habit, choose a **Habit goal reached sound** under **Settings → Tasks → Sound**. It plays when you reach the goal or the countdown ends. On desktop and web, allow notifications if you want an alert while another window has focus.
 
-To count the same habit offline on two devices, install **20.4.0-custom.3** on both. Tap the counter in the header. If you tap twice on your phone and once on your computer, syncing adds three to the total. The checkmark in the habit grid still switches between zero and one. [Sync before editing a habit or counting on a third device](CUSTOM-REFERENCE.md#habit-counts-on-two-devices).
+To count the same habit offline on two devices, install **20.4.0-custom.3 or later** on both. Tap the counter in the header. If you tap twice on your phone and once on your computer, syncing adds three to the total. The checkmark in the habit grid still switches between zero and one. [Sync before editing a habit or counting on a third device](CUSTOM-REFERENCE.md#habit-counts-on-two-devices).
 
 To review work across projects, check the **Activity Heatmap**. A task counts when it is complete or has time recorded for that day. An untouched open task with zero time no longer makes a day look active.
 
@@ -222,6 +226,8 @@ To review work across projects, check the **Activity Heatmap**. A task counts wh
 - **Follow a link while editing a note.** Hover over the link for the shortcut, then **Ctrl+click** or **⌘+click** to open it. For a Markdown image with a set size, keep the dimensions on the same line as the image, as in `![Plan](plan.png =320x180)`.
 
 ## Connect other apps
+
+With **sync.md**, leave a blank line before a paragraph that belongs between two checklists. Indent text under a task to make it a note. If you remove a task row by mistake, open **History → Recently deleted** to restore it within 30 days. A file with no task rows keeps the project intact. Delete the last task in the app. See the [Markdown examples and exceptions](packages/plugin-dev/sync-md/README.md#markdown-format).
 
 Go to **Settings → Plugins** and use **Search plugins...** to narrow the list by name or description. Clear the search to see everything. To install several local plugins, choose **Install from file** and select the ZIP files together. Review each prompt. If one fails, check the filename in the error. Retry only the plugins that failed to install.
 
