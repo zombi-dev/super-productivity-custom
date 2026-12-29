@@ -8,7 +8,7 @@ domain: super-productivity
 
 For everyday use, start with the [custom user guide](CUSTOM.md).
 Version `20.4.0-custom.4` includes [upstream through 73dcde78bb](https://github.com/super-productivity/super-productivity/commit/73dcde78bb0f13d40da97f98ea905deaeb4e26a1), [selected contributions](#included-upstream-contributions), parallel timing and the desktop MCP server.
-[PR #32](https://github.com/zombi-dev/super-productivity-custom/pull/32) brings in 44 upstream commits since custom.3, nine more [individual PRs](#added-in-2040-custom4) and two changes based on upstream issue reports: [task ID lookup](https://github.com/super-productivity/super-productivity/issues/13010) and [readable drag times on small screens](https://github.com/super-productivity/super-productivity/issues/12965).
+[PR #32](https://github.com/zombi-dev/super-productivity-custom/pull/32) brings in 44 upstream commits since custom.3 and ten more [individual PRs](#added-in-2040-custom4). Three upstream reports led to changes in Custom: [task ID lookup](https://github.com/super-productivity/super-productivity/issues/13010), [readable drag times on small screens](https://github.com/super-productivity/super-productivity/issues/12965) and [keeping uploaded plugins when the app shuts down](https://github.com/super-productivity/super-productivity/issues/13005).
 [PR #31](https://github.com/zombi-dev/super-productivity-custom/pull/31) adds [two-device habit counting](#habit-counts-on-two-devices) to the [169 upstream commits included in custom.2](https://github.com/zombi-dev/super-productivity-custom/pull/27).
 The fork also includes [glob 15.0.9](https://github.com/zombi-dev/super-productivity-custom/pull/28) and [postcss-selector-parser 7.2.1](https://github.com/zombi-dev/super-productivity-custom/pull/29).
 
@@ -140,13 +140,14 @@ Use Node.js 22 and npm. Install dependencies with `npm ci`. A Linux desktop buil
 
 ## Included upstream contributions
 
-These 132 entries record the source of changes selected separately from the upstream merges. Where a change later landed upstream, the fork uses the current implementation. The linked PRs retain the original discussions, commits and authorship.
+These 133 entries record the source of changes selected separately from the upstream merges. Where a change later landed upstream, the fork uses the current implementation. The linked PRs retain the original discussions, commits and authorship.
 
 ### Added in 20.4.0-custom.4
 
 - [#12956](https://github.com/super-productivity/super-productivity/pull/12956) Open a day from Month view. @GabeSilvaDev · [#12951](https://github.com/super-productivity/super-productivity/issues/12951)
 - [#12958](https://github.com/super-productivity/super-productivity/pull/12958) Reject unsupported multi-letter duration units. @jashkarangiya · [#12957](https://github.com/super-productivity/super-productivity/issues/12957)
 - [#12960](https://github.com/super-productivity/super-productivity/pull/12960) Preserve special characters in the AI Productivity Prompts plugin’s ChatGPT links. @pcbeingused33
+- [#12961](https://github.com/super-productivity/super-productivity/pull/12961) Show drag grips in the spare margin on wide screens. @sgabenov · [#12531](https://github.com/super-productivity/super-productivity/issues/12531)
 - [#12963](https://github.com/super-productivity/super-productivity/pull/12963) Report malformed backup URLs before opening the import prompt. @pcbeingused33
 - [#12964](https://github.com/super-productivity/super-productivity/pull/12964) Recover from invalid local settings in quick add and native capture. @pcbeingused33
 - [#12968](https://github.com/super-productivity/super-productivity/pull/12968) Keep pasted image links intact when a path contains parentheses, `#` or `?`. @pcbeingused33

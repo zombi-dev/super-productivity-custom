@@ -96,6 +96,7 @@ To disconnect, turn off assistant access. Use **Replace access key** if you lose
 ## Organize a task list
 
 - **Find a task by ID.** Right-click a task in the list and choose **More → Copy task ID**. Press **Shift+F** and paste the full ID, including its original capitalization. You can also paste an ID from MCP or the local REST API. Clear the project or tag filter if the task belongs elsewhere.
+- **Move a task to the backlog.** On a wide screen, use the six dots beside the task to drag it into the backlog. If the dots are hidden, drag from an empty part of the row.
 - **Choose properties as you type.** In the add bar, type `+` for a project, `#` for a tag or `@` for a date. Use the arrow keys and **Tab** to pick a suggestion. Open **…** for any buttons that don’t fit.
 - **Log something you already finished.** In the add bar, type `Call back 15m/15m ^d` and press **Enter**. The new task starts completed. Leave a space before `^d`.
 - **Finish several matching tasks.** Press **Shift+F**, search for the tasks and use the completion control beside each result. On a touchscreen, hold the result to open its menu.

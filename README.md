@@ -129,6 +129,6 @@ For desktop, Android, production web builds and tests, see the [build instructio
 
 ## Credits
 
-Super Productivity Custom builds on [Super Productivity](https://github.com/super-productivity/super-productivity) by Johannes Millan and its contributors. This edition includes [132 individually selected contributions](CUSTOM-REFERENCE.md#included-upstream-contributions) alongside regular [upstream reviews](CUSTOM-REFERENCE.md#upstream-commit-reviews).
+Super Productivity Custom builds on [Super Productivity](https://github.com/super-productivity/super-productivity) by Johannes Millan and its contributors. This edition includes [133 individually selected contributions](CUSTOM-REFERENCE.md#included-upstream-contributions) alongside regular [upstream reviews](CUSTOM-REFERENCE.md#upstream-commit-reviews).
 
 [MIT license](LICENSE) · Copyright © 2018 Johannes Millan · [Support the original project](https://github.com/sponsors/johannesjo)
