@@ -37,13 +37,19 @@ const getSelectedLines = (
   text: string,
   selectionStart: number,
   selectionEnd: number,
-): { lineStart: number; lineEnd: number; lines: string[] } => {
+): {
+  lineStart: number;
+  lineEnd: number;
+  lines: string[];
+  cursor: number | undefined;
+} => {
   const lineStart = getLineRange(text, selectionStart).start;
   const lineEnd = getLineRange(text, selectionEnd).end;
   const selectedText = text.substring(lineStart, lineEnd);
   return {
     lineStart,
     lineEnd,
+    cursor: selectionStart === selectionEnd ? selectionStart : undefined,
     lines: selectedText.split('\n'),
   };
 };
@@ -168,6 +174,32 @@ export const applyInlineCode = (
 // Line-based formatting functions
 // ============================================================================
 
+const replaceSelectedLines = (
+  text: string,
+  { lineStart, lineEnd, cursor }: ReturnType<typeof getSelectedLines>,
+  transformedLines: string[],
+): TextTransformResult => {
+  const newContent = transformedLines.join('\n');
+  const newText = text.substring(0, lineStart) + newContent + text.substring(lineEnd);
+
+  const lengthDiff = newContent.length - (lineEnd - lineStart);
+  if (cursor !== undefined) {
+    // Removing a prefix must not move the caret into the preceding line.
+    const newPos = Math.max(lineStart, cursor + lengthDiff);
+    return {
+      text: newText,
+      selectionStart: newPos,
+      selectionEnd: newPos,
+    };
+  }
+
+  return {
+    text: newText,
+    selectionStart: lineStart,
+    selectionEnd: lineEnd + lengthDiff,
+  };
+};
+
 /**
  * Toggle a line prefix (e.g., `> `, `- `, `- [ ] `)
  */
@@ -178,13 +210,9 @@ const toggleLinePrefix = (
   prefix: string,
   removeOtherPrefixes: RegExp | null = null,
 ): TextTransformResult => {
-  const { lineStart, lineEnd, lines } = getSelectedLines(
-    text,
-    selectionStart,
-    selectionEnd,
-  );
+  const selection = getSelectedLines(text, selectionStart, selectionEnd);
 
-  const transformedLines = lines.map((line) => {
+  const transformedLines = selection.lines.map((line) => {
     const trimmedLine = line.trimStart();
     const leadingWhitespace = line.substring(0, line.length - trimmedLine.length);
 
@@ -207,26 +235,7 @@ const toggleLinePrefix = (
     return leadingWhitespace + prefix + trimmedLine;
   });
 
-  const newContent = transformedLines.join('\n');
-  const newText = text.substring(0, lineStart) + newContent + text.substring(lineEnd);
-
-  // Adjust selection
-  const lengthDiff = newContent.length - (lineEnd - lineStart);
-  if (selectionStart === selectionEnd) {
-    // Stay on this line: a removed prefix must not push the caret into the one above.
-    const newPos = Math.max(lineStart, selectionStart + lengthDiff);
-    return {
-      text: newText,
-      selectionStart: newPos,
-      selectionEnd: newPos,
-    };
-  }
-
-  return {
-    text: newText,
-    selectionStart: lineStart,
-    selectionEnd: lineEnd + lengthDiff,
-  };
+  return replaceSelectedLines(text, selection, transformedLines);
 };
 
 export const applyHeading = (
@@ -300,18 +309,14 @@ export const applyNumberedList = (
   selectionStart: number,
   selectionEnd: number,
 ): TextTransformResult => {
-  const { lineStart, lineEnd, lines } = getSelectedLines(
-    text,
-    selectionStart,
-    selectionEnd,
-  );
+  const selection = getSelectedLines(text, selectionStart, selectionEnd);
   // The task list comes first: `- ` alone would leave its checkbox behind.
   const otherListPrefixes = /^(- \[[x ]\]\s|-\s)/i;
 
   let allNumbered = true;
   const numberedRegex = /^\d+\.\s/;
 
-  for (const line of lines) {
+  for (const line of selection.lines) {
     const trimmed = line.trimStart();
     if (trimmed.length > 0 && !numberedRegex.test(trimmed)) {
       allNumbered = false;
@@ -319,7 +324,7 @@ export const applyNumberedList = (
     }
   }
 
-  const transformedLines = lines.map((line, index) => {
+  const transformedLines = selection.lines.map((line, index) => {
     const trimmedLine = line.trimStart();
     const leadingWhitespace = line.substring(0, line.length - trimmedLine.length);
 
@@ -353,25 +358,7 @@ export const applyNumberedList = (
     return leadingWhitespace + `${index + 1}. ` + trimmedLine;
   });
 
-  const newContent = transformedLines.join('\n');
-  const newText = text.substring(0, lineStart) + newContent + text.substring(lineEnd);
-
-  const lengthDiff = newContent.length - (lineEnd - lineStart);
-
-  if (selectionStart === selectionEnd) {
-    // Stay on this line: a removed prefix must not push the caret into the one above.
-    const newPos = Math.max(lineStart, selectionStart + lengthDiff);
-    return {
-      text: newText,
-      selectionStart: newPos,
-      selectionEnd: newPos,
-    };
-  }
-  return {
-    text: newText,
-    selectionStart: lineStart,
-    selectionEnd: lineEnd + lengthDiff,
-  };
+  return replaceSelectedLines(text, selection, transformedLines);
 };
 
 export const applyTaskList = (
@@ -383,13 +370,9 @@ export const applyTaskList = (
   const taskRegex = /^- \[[x ]\]\s/i;
   const otherListPrefixes = /^(-\s|\d+\.\s)/;
 
-  const { lineStart, lineEnd, lines } = getSelectedLines(
-    text,
-    selectionStart,
-    selectionEnd,
-  );
+  const selection = getSelectedLines(text, selectionStart, selectionEnd);
 
-  const transformedLines = lines.map((line) => {
+  const transformedLines = selection.lines.map((line) => {
     const trimmedLine = line.trimStart();
     const leadingWhitespace = line.substring(0, line.length - trimmedLine.length);
 
@@ -410,24 +393,7 @@ export const applyTaskList = (
     return leadingWhitespace + taskPrefix + trimmedLine;
   });
 
-  const newContent = transformedLines.join('\n');
-  const newText = text.substring(0, lineStart) + newContent + text.substring(lineEnd);
-
-  const lengthDiff = newContent.length - (lineEnd - lineStart);
-  if (selectionStart === selectionEnd) {
-    // Stay on this line: a removed prefix must not push the caret into the one above.
-    const newPos = Math.max(lineStart, selectionStart + lengthDiff);
-    return {
-      text: newText,
-      selectionStart: newPos,
-      selectionEnd: newPos,
-    };
-  }
-  return {
-    text: newText,
-    selectionStart: lineStart,
-    selectionEnd: lineEnd + lengthDiff,
-  };
+  return replaceSelectedLines(text, selection, transformedLines);
 };
 
 // ============================================================================

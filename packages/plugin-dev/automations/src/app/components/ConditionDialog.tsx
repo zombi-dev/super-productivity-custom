@@ -1,4 +1,4 @@
-import { createSignal, createEffect, createMemo, Show, For } from 'solid-js';
+import { createSignal, createEffect, createMemo, For, Show } from 'solid-js';
 import { Condition, ConditionType } from '../../types';
 import { Dialog } from './Dialog';
 

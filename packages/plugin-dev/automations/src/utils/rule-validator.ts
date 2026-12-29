@@ -20,7 +20,7 @@ const AUTOMATION_TRIGGER_TYPES = [
   'timeBased',
   'shortcut',
 ] as const satisfies readonly AutomationTriggerType[];
-true satisfies _AssertEq<AutomationTriggerType, (typeof AUTOMATION_TRIGGER_TYPES)[number]>;
+void (true satisfies _AssertEq<AutomationTriggerType, (typeof AUTOMATION_TRIGGER_TYPES)[number]>);
 
 const AUTOMATION_CONDITION_TYPES = [
   'titleContains',
@@ -29,7 +29,7 @@ const AUTOMATION_CONDITION_TYPES = [
   'hasTag',
   'weekdayIs',
 ] as const satisfies readonly ConditionType[];
-true satisfies _AssertEq<ConditionType, (typeof AUTOMATION_CONDITION_TYPES)[number]>;
+void (true satisfies _AssertEq<ConditionType, (typeof AUTOMATION_CONDITION_TYPES)[number]>);
 
 const AUTOMATION_ACTION_TYPES = [
   'createTask',
@@ -41,7 +41,7 @@ const AUTOMATION_ACTION_TYPES = [
   'displayDialog',
   'webhook',
 ] as const satisfies readonly ActionType[];
-true satisfies _AssertEq<ActionType, (typeof AUTOMATION_ACTION_TYPES)[number]>;
+void (true satisfies _AssertEq<ActionType, (typeof AUTOMATION_ACTION_TYPES)[number]>);
 
 export const validateRule = (rule: any): boolean => {
   if (typeof rule !== 'object' || rule === null) return false;

@@ -30,6 +30,7 @@ import { PluginCreateTaskData } from '@super-productivity/plugin-api';
 import { DEFAULT_GLOBAL_CONFIG } from '../features/config/default-global-config.const';
 import EN_TRANSLATIONS from '../../assets/i18n/en.json';
 import { TODAY_TAG } from '../features/tag/tag.const';
+import { PluginProjectTreeService } from './plugin-project-tree.service';
 
 // Covers the plugin API's subtask-creation branch, which hand-rolls task
 // construction rather than going through TaskService.addSubTaskTo(). The
@@ -90,6 +91,7 @@ describe('PluginBridgeService.addTask() — subtask creation', () => {
         },
         PluginBridgeService,
         { provide: Store, useValue: storeSpy },
+        { provide: PluginProjectTreeService, useValue: {} },
         { provide: TaskService, useValue: taskServiceSpy },
         { provide: ProjectService, useValue: projectServiceSpy },
         { provide: TagService, useValue: tagServiceSpy },
