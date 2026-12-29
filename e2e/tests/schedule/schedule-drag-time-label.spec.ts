@@ -32,6 +32,10 @@ test('keeps the drag time visible on the first day of a narrow week (#12965)', a
   await page.mouse.move(x, y + 70, { steps: 12 });
   const label = page.locator('schedule-week .drag-preview-time-badge');
   await expect(label).toContainText(/[AP]M.*[AP]M/);
-  await expect(label).toBeInViewport({ ratio: 1 });
+  // The preview scales by 1.02. Check both edges directly to avoid rounding
+  // of the intersection ratio for fractional pixels.
+  const bounds = (await label.boundingBox())!;
+  expect(bounds.x).toBeGreaterThanOrEqual(0);
+  expect(bounds.x + bounds.width).toBeLessThanOrEqual(page.viewportSize()!.width);
   await page.mouse.up();
 });

@@ -656,7 +656,9 @@ schedule-tray {
     // The first day has only the time column to its left. A long AM/PM
     // range must wrap before its start time leaves the grid (#12965).
     :host([data-horizontal-scroll]) & {
+      width: max-content;
       max-width: calc(100% + var(--schedule-time-width) - var(--s));
+      font-size: var(--font-size-md);
       white-space: normal;
       text-wrap: balance;
       text-align: center;
