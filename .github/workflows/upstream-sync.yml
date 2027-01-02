@@ -1,0 +1,32 @@
+name: Sync Super Productivity upstream
+
+on:
+  # The Linux timer dispatches immediately on a new upstream HEAD.
+  # Reconcile independently if the watcher is offline or misses a change.
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'zombi-dev/super-productivity-custom' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check upstream and maintain one review PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Run only the fork's script at the triggering revision. Never check out upstream.
+          gh api -H 'Accept: application/vnd.github.raw+json' \
+            "repos/$GITHUB_REPOSITORY/contents/.github/scripts/upstream-sync.sh?ref=$GITHUB_SHA" \
+            > "$RUNNER_TEMP/upstream-sync.sh"
+          bash "$RUNNER_TEMP/upstream-sync.sh"
